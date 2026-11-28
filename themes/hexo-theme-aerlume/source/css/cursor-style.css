@@ -1,141 +1,48 @@
 /**
- * 自定义鼠标光标 —— Terracotta 陶土色主题（完整 17 状态）
+ * 自定义鼠标光标 —— 闪电箭头 + 皮卡丘
+ *
+ * 状态说明（只有两种）：
+ * - 普通移动 / 默认状态：黄色闪电箭头（default.png）
+ * - 其他所有操作状态（链接、文本、点击、加载等）：皮卡丘（pointer.png）
  *
  * 图片路径用相对路径 ../img/cursors/，兼容子路径部署。
- * 每个光标的热点坐标按图片左上角到图形尖端的偏移设置。
  */
 
-/* ===== 默认：Normal 箭头 ===== */
+/* ===== 默认 / 普通移动：闪电箭头 ===== */
 html, body {
   cursor: url('../img/cursors/default.png') 2 2, default;
 }
 
-/* ===== 链接：Link（纸飞机箭头+圆点） ===== */
+/* ===== 其他所有操作状态：皮卡丘 ===== */
 a,
+button,
 .site-nav-toggle button,
 .index-container .nav a,
 .post-toc a,
 .donate a,
 [role="button"],
-.clickable {
-  cursor: url('../img/cursors/link.png') 6 6, pointer;
-}
-
-/* ===== 按钮 / 可点击 ===== */
-button,
-input[type="submit"],
-input[type="button"] {
-  cursor: url('../img/cursors/link.png') 6 6, pointer;
-}
-
-/* ===== 文本输入：Text I 型 ===== */
-textarea,
-input[type="text"],
-input[type="search"],
-input[type="email"],
-input[type="password"],
-input[type="number"],
-input:not([type]),
-select {
-  cursor: url('../img/cursors/text.png') 8 8, text;
-}
-
-/* ===== 文本/正文区域：Text ===== */
+.clickable,
 .post-content,
 .article-content,
 article,
-p {
-  cursor: url('../img/cursors/text.png') 8 8, text;
-}
-
-/* ===== 帮助（带 title 提示）：Help ===== */
+p,
+.index-middle .index-about,
+textarea,
+input[type="text"],
+input[type="search"],
+input,
+select,
+code,
+pre,
+img,
 [title],
-abbr[title] {
-  cursor: url('../img/cursors/help.png') 3 3, help;
-}
-
-/* ===== 不可用/禁用：Unavailable ===== */
+abbr[title],
 button:disabled,
 input:disabled,
 [disabled],
-[aria-disabled="true"] {
-  cursor: url('../img/cursors/not-allowed.png') 8 8, not-allowed;
-}
-
-/* ===== 加载等待：Busy ===== */
-.waiting,
-.loading,
-[data-loading="true"] {
-  cursor: url('../img/cursors/wait.png') 8 8, wait;
-}
-
-/* ===== 后台处理：Working ===== */
-[data-working="true"],
-.working,
-.progress {
-  cursor: url('../img/cursors/progress.png') 4 4, progress;
-}
-
-/* ===== 精确选择：Precision ===== */
-code,
-pre,
-input[type="range"],
-[contenteditable="true"] {
-  cursor: url('../img/cursors/crosshair.png') 8 8, crosshair;
-}
-
-/* ===== 四向移动：Move ===== */
 [draggable="true"],
-.draggable,
-.move {
-  cursor: url('../img/cursors/move.png') 8 8, move;
-}
-
-/* ===== 调整大小 ===== */
-.resize-ns,
-[data-resize="ns"] {
-  cursor: url('../img/cursors/resize-ns.png') 8 8, ns-resize;
-}
-.resize-we,
-[data-resize="we"] {
-  cursor: url('../img/cursors/resize-we.png') 8 8, ew-resize;
-}
-.resize-nesw,
-[data-resize="nesw"] {
-  cursor: url('../img/cursors/resize-nesw.png') 8 8, nesw-resize;
-}
-.resize-nwse,
-[data-resize="nwse"] {
-  cursor: url('../img/cursors/resize-nwse.png') 8 8, nwse-resize;
-}
-
-/* ===== 手写：Handwriting ===== */
-.handwriting,
-[data-cursor="handwriting"] {
-  cursor: url('../img/cursors/handwriting.png') 4 4, cell;
-}
-
-/* ===== 替代选择：Alternate ===== */
-.alternate,
-[data-cursor="alternate"] {
-  cursor: url('../img/cursors/alternate.png') 6 6, alias;
-}
-
-/* ===== 定位选择：Location ===== */
-.location,
-[data-cursor="location"] {
-  cursor: url('../img/cursors/location.png') 6 6, cell;
-}
-
-/* ===== 人形选择：Person ===== */
-.person,
-[data-cursor="person"] {
-  cursor: url('../img/cursors/person.png') 6 6, cell;
-}
-
-/* ===== 标题/导航等保持默认箭头 ===== */
 h1, h2, h3, h4, h5, h6,
-.site-title,
-.index-middle .index-about {
-  cursor: url('../img/cursors/default.png') 2 2, default;
+.index-about i,
+.site-title {
+  cursor: url('../img/cursors/pointer.png') 8 8, pointer;
 }
