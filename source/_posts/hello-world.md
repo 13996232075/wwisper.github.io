@@ -1,38 +1,10 @@
 ---
-title: Hello World
+title: 作者碎碎念
 ---
-Welcome to [Hexo](https://hexo.io/)! This is your very first post. Check [documentation](https://hexo.io/docs/) for more info. If you get any problems when using Hexo, you can find the answer in [troubleshooting](https://hexo.io/docs/troubleshooting.html) or you can ask me on [GitHub](https://github.com/hexojs/hexo/issues).
+## 背景
 
-## Quick Start
+太梦幻了，九月进油专，十一月进lec，现在开始做自己的博客，明明在这之前我连printf都不知道，只是一个专心想进大学想进计算机专业的高三牲。
 
-### Create a new post
+## 内容梗概
 
-``` bash
-$ hexo new "My New Post"
-```
-
-More info: [Writing](https://hexo.io/docs/writing.html)
-
-### Run server
-
-``` bash
-$ hexo server
-```
-
-More info: [Server](https://hexo.io/docs/server.html)
-
-### Generate static files
-
-``` bash
-$ hexo generate
-```
-
-More info: [Generating](https://hexo.io/docs/generating.html)
-
-### Deploy to remote sites
-
-``` bash
-$ hexo deploy
-```
-
-More info: [Deployment](https://hexo.io/docs/one-command-deployment.html)
+在进lec之前就用WorkBuddy做了一个网站记录学习轨迹，延续一下吧，从大一开始记录我的学习轨迹和一些心得，也有可能什么都有。
