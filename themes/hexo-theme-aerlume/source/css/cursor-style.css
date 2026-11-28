@@ -1,0 +1,48 @@
+/**
+ * 自定义鼠标光标 —— 闪电箭头 + 皮卡丘
+ *
+ * 状态说明（用户要求：只有两种）：
+ * - 普通移动 / 默认状态：黄色闪电箭头（default.png）
+ * - 其他所有操作状态（链接、文本、点击、加载等）：皮卡丘（pointer.png）
+ *
+ * 图片路径用相对路径 ../img/cursors/，兼容子路径部署。
+ */
+
+/* ===== 默认 / 普通移动：闪电箭头 ===== */
+html, body {
+  cursor: url('../img/cursors/default.png') 2 2, default;
+}
+
+/* ===== 其他所有操作状态：皮卡丘 ===== */
+a,
+button,
+.site-nav-toggle button,
+.index-container .nav a,
+.post-toc a,
+.donate a,
+[role="button"],
+.clickable,
+.post-content,
+.article-content,
+article,
+p,
+.index-middle .index-about,
+textarea,
+input[type="text"],
+input[type="search"],
+input,
+select,
+code,
+pre,
+img,
+[title],
+abbr[title],
+button:disabled,
+input:disabled,
+[disabled],
+[draggable="true"],
+h1, h2, h3, h4, h5, h6,
+.index-about i,
+.site-title {
+  cursor: url('../img/cursors/pointer.png') 8 8, pointer;
+}
