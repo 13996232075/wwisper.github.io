@@ -1,0 +1,309 @@
+---
+layout: false
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>归并排序动画演示</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #f0f2f5;
+    color: #2c3e50;
+    padding: 24px 16px;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+    padding: 28px 32px 32px;
+  }
+  h1 { text-align: center; font-size: 25px; margin-bottom: 22px; letter-spacing: 1px; }
+
+  .controls {
+    display: flex; gap: 10px; align-items: center; justify-content: center;
+    flex-wrap: wrap; margin-bottom: 18px; padding: 14px;
+    background: #f8f9fb; border-radius: 10px; border: 1px solid #eef0f3;
+  }
+  button {
+    padding: 8px 16px; border: none; border-radius: 7px; cursor: pointer;
+    font-size: 14px; font-weight: 600; transition: transform .15s, filter .15s;
+  }
+  button:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  button:active { transform: translateY(0); }
+  .btn-blue   { background: #4a90d9; color: #fff; }
+  .btn-gray   { background: #8395a7; color: #fff; }
+  .btn-orange { background: #f0a04b; color: #fff; }
+  .btn-green  { background: #27ae60; color: #fff; }
+  .control-group { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #576574; }
+  select, input[type=range] { accent-color: #4a90d9; }
+  select { padding: 5px 8px; border: 1px solid #dcdde1; border-radius: 6px; background: #fff; font-size: 13px; }
+
+  .call-stack {
+    text-align: center; min-height: 38px; margin-bottom: 14px; padding: 8px;
+    background: #eaf4fb; border-radius: 8px; font-size: 13px; color: #2c3e50;
+  }
+  .call-item { display: inline-block; padding: 4px 10px; margin: 0 3px; border-radius: 5px; background: #d4e8f6; }
+  .call-item.cur { background: #4a90d9; color: #fff; font-weight: 700; }
+  .arrow { color: #a4b0be; margin: 0 2px; }
+
+  .legend { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 16px; font-size: 12px; color: #576574; }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-color { width: 13px; height: 13px; border-radius: 3px; }
+
+  .viz-area { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .viz-panel { background: #f8f9fb; border: 1px solid #eef0f3; border-radius: 10px; padding: 14px 16px; }
+  .viz-panel h3 { text-align: center; font-size: 13px; color: #576574; margin-bottom: 10px; font-weight: 600; }
+  .bars-container { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 178px; padding-bottom: 22px; }
+  .bar-wrapper { flex: 1; max-width: 52px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; position: relative; }
+  .bar { width: 100%; border-radius: 5px 5px 1px 1px; transition: height .28s ease, background .25s ease; position: relative; }
+  .bar-value { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 700; color: #2f3542; }
+  .bar-label { font-size: 11px; color: #8395a7; margin-top: 4px; }
+  .pointer { position: absolute; bottom: -19px; font-size: 11px; font-weight: 700; }
+  .pointer.i { color: #2980b9; }
+  .pointer.j { color: #27ae60; }
+
+  .status {
+    text-align: center; padding: 12px 16px; background: #fff8e7; border: 1px solid #ffe4a3;
+    border-radius: 8px; font-size: 14px; line-height: 1.5; margin-bottom: 14px; min-height: 46px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .progress-bar { height: 5px; background: #e9ecef; border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg,#4a90d9,#27ae60); transition: width .25s; }
+
+  .code-panel { background: #282c34; border-radius: 10px; padding: 14px 8px; overflow-x: auto; }
+  .code-line {
+    font-family: 'Consolas', 'SF Mono', 'Courier New', monospace; font-size: 13px;
+    line-height: 1.85; padding: 0 14px; border-radius: 4px; white-space: pre; color: #dcdfe4;
+    border-left: 3px solid transparent;
+  }
+  .code-line.hl { background: rgba(74,144,217,.28); border-left-color: #61afef; }
+  .line-num { display: inline-block; width: 28px; color: #636d83; user-select: none; text-align: right; margin-right: 14px; }
+
+  .step-counter { text-align: center; font-size: 12px; color: #8395a7; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>归并排序 · 动画演示</h1>
+
+  <div class="controls">
+    <button class="btn-blue" id="playBtn">▶ 播放</button>
+    <button class="btn-gray" id="pauseBtn">⏸ 暂停</button>
+    <button class="btn-orange" id="stepBtn">⏭ 单步</button>
+    <button class="btn-gray" id="resetBtn">⟲ 重置</button>
+    <div class="control-group"><label>速度</label><input type="range" id="speed" min="1" max="10" value="5"></div>
+    <div class="control-group"><label>元素数</label>
+      <select id="size"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option></select>
+    </div>
+    <button class="btn-green" id="newBtn">🎲 换一组</button>
+  </div>
+
+  <div class="call-stack" id="callStack"></div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="legend-color" style="background:#4a90d9"></span>待处理</div>
+    <div class="legend-item"><span class="legend-color" style="background:#5bc0de"></span>左半区</div>
+    <div class="legend-item"><span class="legend-color" style="background:#5cb85c"></span>右半区</div>
+    <div class="legend-item"><span class="legend-color" style="background:#e74c3c"></span>比较中</div>
+    <div class="legend-item"><span class="legend-color" style="background:#f0a04b"></span>写入 tmp</div>
+    <div class="legend-item"><span class="legend-color" style="background:#9b59b6"></span>写回 q</div>
+    <div class="legend-item"><span class="legend-color" style="background:#27ae60"></span>已完成</div>
+  </div>
+
+  <div class="viz-area">
+    <div class="viz-panel">
+      <h3>原数组 q[]</h3>
+      <div class="bars-container" id="mainBars"></div>
+    </div>
+    <div class="viz-panel">
+      <h3>临时数组 tmp[]</h3>
+      <div class="bars-container" id="tmpBars"></div>
+    </div>
+  </div>
+
+  <div class="status" id="status"></div>
+  <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+  <div class="code-panel" id="code"></div>
+  <div class="step-counter" id="counter"></div>
+</div>
+
+<script>
+const CODE = [
+  'void merge_sort(int q[], int l, int r)',
+  '{',
+  '    if (l >= r) return;',
+  '    int mid = l + r >> 1;',
+  '    merge_sort(q, l, mid);',
+  '    merge_sort(q, mid + 1, r);',
+  '    int k = 0, i = l, j = mid + 1;',
+  '    while (i <= mid && j <= r)',
+  '        if (q[i] <= q[j]) tmp[k ++ ] = q[i ++ ];',
+  '        else tmp[k ++ ] = q[j ++ ];',
+  '    while (i <= mid) tmp[k ++ ] = q[i ++ ];',
+  '    while (j <= r) tmp[k ++ ] = q[j ++ ];',
+  '    for (i = l, j = 0; i <= r; i ++, j ++ ) q[i] = tmp[j];',
+  '}'
+];
+
+let steps = [], cur = 0, playing = false, timer = null, data = [];
+
+function randArr(n) {
+  return Array.from({length:n}, () => Math.floor(Math.random()*80)+12);
+}
+
+function buildSteps(arr) {
+  const out = [];
+  const a = arr.slice();
+  const stack = [];
+  const snap = (line, text, extra={}) => out.push({arr:a.slice(), stack:stack.slice(), line, text, ...extra});
+
+  function ms(l, r) {
+    stack.push([l,r]);
+    snap(1, `调用 merge_sort(q, ${l}, ${r})，处理区间 [${l}, ${r}]`, {l,r,range:[l,r]});
+    if (l >= r) { snap(3, `${l} ≥ ${r}，区间只有一个元素，直接返回`, {l,r,range:[l,r],base:true}); stack.pop(); return; }
+    const mid = (l + r) >> 1;
+    snap(4, `计算中点 mid = (${l} + ${r}) / 2 = ${mid}`, {l,r,mid,range:[l,r]});
+    snap(5, `先递归排序左半区 [${l}, ${mid}]`, {l,r,mid,range:[l,r]});
+    ms(l, mid);
+    snap(6, `再递归排序右半区 [${mid+1}, ${r}]`, {l,r,mid,range:[l,r]});
+    ms(mid+1, r);
+
+    let k=0, i=l, j=mid+1;
+    const tmp=[];
+    snap(7, `开始归并：i=${i}, j=${j}, k=0，两个子区间已各自有序`, {l,r,mid,i,j,k,tmp:[],range:[l,r],merging:true});
+    while (i <= mid && j <= r) {
+      snap(8, `比较 q[${i}]=${a[i]} 与 q[${j}]=${a[j]}`, {l,r,mid,i,j,k,tmp:tmp.slice(),range:[l,r],cmp:[i,j],merging:true});
+      if (a[i] <= a[j]) {
+        tmp.push(a[i]);
+        snap(9, `${a[i]} ≤ ${a[j]}，取左：tmp[${k}]=${a[i]}，i++`, {l,r,mid,i,j,k,tmp:tmp.slice(),range:[l,r],added:'L',merging:true});
+        i++;
+      } else {
+        tmp.push(a[j]);
+        snap(10, `${a[j]} < ${a[i]}，取右：tmp[${k}]=${a[j]}，j++`, {l,r,mid,i,j,k,tmp:tmp.slice(),range:[l,r],added:'R',merging:true});
+        j++;
+      }
+      k++;
+    }
+    while (i <= mid) {
+      tmp.push(a[i]);
+      snap(11, `左半区还有剩余，tmp[${k}]=${a[i]}，i++`, {l,r,mid,i,j,k,tmp:tmp.slice(),range:[l,r],added:'L',merging:true});
+      i++; k++;
+    }
+    while (j <= r) {
+      tmp.push(a[j]);
+      snap(12, `右半区还有剩余，tmp[${k}]=${a[j]}，j++`, {l,r,mid,i,j,k,tmp:tmp.slice(),range:[l,r],added:'R',merging:true});
+      j++; k++;
+    }
+    for (let ii=l, jj=0; ii<=r; ii++, jj++) {
+      a[ii] = tmp[jj];
+      snap(13, `写回：q[${ii}] = tmp[${jj}] = ${tmp[jj]}`, {l,r,mid,i:ii,j:jj,k,tmp:tmp.slice(),range:[l,r],write:ii,merging:true});
+    }
+    snap(14, `区间 [${l}, ${r}] 归并完成，现已有序`, {l,r,range:[l,r],doneRange:[l,r]});
+    stack.pop();
+  }
+  ms(0, arr.length-1);
+  snap(14, '🎉 全部排序完成！', {final:true});
+  return out;
+}
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderCode(line) {
+  document.getElementById('code').innerHTML = CODE.map((c,idx) =>
+    `<div class="code-line ${idx+1===line?'hl':''}"><span class="line-num">${idx+1}</span>${esc(c)}</div>`
+  ).join('');
+}
+
+function renderCallStack(stack) {
+  const el = document.getElementById('callStack');
+  if (!stack.length) { el.innerHTML = '<span style="color:#8395a7">（调用栈为空）</span>'; return; }
+  el.innerHTML = '调用栈：' + stack.map((s,i) =>
+    `<span class="call-item ${i===stack.length-1?'cur':''}">[${s[0]}, ${s[1]}]</span>` +
+    (i<stack.length-1?'<span class="arrow">›</span>':'')
+  ).join('');
+}
+
+function renderBars(id, vals, s, isTmp) {
+  const box = document.getElementById(id);
+  if (!vals.length) { box.innerHTML = '<div style="margin:auto;color:#b2bec3;font-size:13px">（空）</div>'; return; }
+  const max = Math.max(...vals, 100);
+  box.innerHTML = vals.map((v,idx) => {
+    let color = '#4a90d9';
+    if (isTmp) {
+      color = '#f0a04b';
+    } else {
+      if (s.final) color = '#27ae60';
+      else if (s.doneRange && idx>=s.doneRange[0] && idx<=s.doneRange[1]) color = '#27ae60';
+      else if (s.cmp && s.cmp.includes(idx)) color = '#e74c3c';
+      else if (s.write === idx) color = '#9b59b6';
+      else if (s.merging && s.range && s.mid !== undefined) {
+        color = (idx>=s.l && idx<=s.mid) ? (idx===s.i?'#e74c3c':'#5bc0de')
+              : (idx>=s.mid+1 && idx<=s.r) ? (idx===s.j?'#e74c3c':'#5cb85c') : '#4a90d9';
+      } else if (s.range && idx>=s.range[0] && idx<=s.range[1]) {
+        color = s.mid !== undefined ? (idx<=s.mid?'#5bc0de':'#5cb85c') : '#5bc0de';
+      }
+    }
+    const h = Math.max(16, v/max*138);
+    let ptr = '';
+    if (!isTmp && s.i === idx && s.merging) ptr = `<span class="pointer i">i</span>`;
+    if (!isTmp && s.j === idx && s.merging) ptr += `<span class="pointer j" style="left:${ptr?'16px':'0'}">j</span>`;
+    return `<div class="bar-wrapper">
+      <div class="bar" style="height:${h}px;background:${color}"><span class="bar-value">${v}</span></div>
+      <span class="bar-label">${idx}</span>${ptr}
+    </div>`;
+  }).join('');
+}
+
+function render() {
+  const s = steps[cur];
+  renderCode(s.line);
+  renderCallStack(s.stack);
+  renderBars('mainBars', s.arr, s, false);
+  renderBars('tmpBars', s.tmp || [], s, true);
+  document.getElementById('status').textContent = s.text;
+  document.getElementById('progress').style.width = ((cur+1)/steps.length*100)+'%';
+  document.getElementById('counter').textContent = `第 ${cur+1} / ${steps.length} 步`;
+}
+
+function stop() { playing=false; clearInterval(timer); timer=null; }
+function play() {
+  if (playing) return;
+  if (cur >= steps.length-1) cur = 0;
+  playing = true;
+  const delay = 1100 - Number(document.getElementById('speed').value)*100;
+  timer = setInterval(() => {
+    if (cur >= steps.length-1) { stop(); return; }
+    cur++; render();
+  }, delay);
+}
+function stepForward() { stop(); if (cur<steps.length-1) { cur++; render(); } }
+function load() {
+  stop();
+  data = randArr(Number(document.getElementById('size').value));
+  steps = buildSteps(data);
+  cur = 0; render();
+}
+
+document.getElementById('playBtn').onclick  = play;
+document.getElementById('pauseBtn').onclick = stop;
+document.getElementById('stepBtn').onclick  = stepForward;
+document.getElementById('resetBtn').onclick = () => { stop(); cur=0; render(); };
+document.getElementById('newBtn').onclick   = load;
+document.getElementById('size').onchange    = load;
+document.getElementById('speed').oninput    = () => { if (playing) { stop(); play(); } };
+document.addEventListener('keydown', e => {
+  if (e.code==='Space') { e.preventDefault(); playing?stop():play(); }
+  if (e.code==='ArrowRight') stepForward();
+});
+
+load();
+</script>
+</body>
+</html>
