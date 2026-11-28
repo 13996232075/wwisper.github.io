@@ -1,0 +1,9 @@
+/node_modules/
+/public/
+/db.json
+/.deploy_git/
+/_config.pages.yml
+/_multiconfig.yml
+.env
+.env.*
+npm-debug.log*
