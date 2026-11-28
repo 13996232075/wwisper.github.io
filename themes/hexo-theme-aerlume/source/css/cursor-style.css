@@ -57,3 +57,13 @@ select:active,
 textarea:active {
   cursor: url('../img/cursors/pointer.png') 8 8, default;
 }
+
+/* ===== 等待 / 加载中：也用皮卡丘（避免系统转圈光标） ===== */
+.waiting,
+.loading,
+[data-loading="true"],
+[aria-busy="true"],
+body.waiting,
+body.loading {
+  cursor: url('../img/cursors/pointer.png') 8 8, default;
+}
