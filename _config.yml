@@ -3,12 +3,12 @@
 ## Source: https://github.com/hexojs/hexo/
 
 # Site
-title: Hexo
-subtitle: ''
-description: ''
+title: 我的博客
+subtitle: '学习与生活记录'
+description: '记录学习过程与心得'
 keywords:
-author: John Doe
-language: en
+author: whisper
+language: zh-CN
 timezone: ''
 
 # URL
@@ -96,7 +96,7 @@ ignore:
 # Extensions
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
-theme: redefine
+theme: aerlume
 
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment
