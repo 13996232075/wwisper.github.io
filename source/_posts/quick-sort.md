@@ -7,7 +7,7 @@ tags:
   - 排序
 ---
 
-## 大致思路
+# 大致思路
 
 确定分界点
 
@@ -153,4 +153,4 @@ void quick_sort(int q[], int l, int r)
 
 # 附赠WorkBuddy生成的动画演示，方便更形象的理解
 
- [快速排序逐步动画演示.html](快速排序逐步动画演示.html) 
+<span data-no-swup>{% url_for "快速排序逐步动画演示" /demos/quick-sort.html %}</span>

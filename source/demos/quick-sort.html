@@ -1,0 +1,173 @@
+---
+layout: false
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>快速排序逐步动画演示</title>
+</head>
+<body>
+<h2 class="sr-only">快速排序算法的逐步动画，展示基准值、左右指针、元素交换以及递归区间的变化</h2>
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.bar{transition:height .28s ease,background-color .2s ease,border-color .2s ease;border-radius:4px 4px 0 0}
+.vl{font-size:11px;height:14px;text-align:center;line-height:14px}
+.mk{font-size:11px;line-height:12px;height:12px;text-align:center;white-space:nowrap}
+</style>
+<div style="display:flex;flex-direction:column;gap:12px;">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;">
+    <div style="font-size:14px;font-weight:500;">快速排序 · 逐步演示</div>
+    <div id="counter" style="font-size:12px;color:var(--color-text-secondary);"></div>
+  </div>
+  <div id="msg" style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:13px;line-height:1.6;min-height:44px;"></div>
+  <div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;">数组 q[] · 蓝底 = 当前区间 [l, r]，珊瑚底 = 本次交换，虚线框 = 基准 x</div>
+    <div id="pivots" style="display:flex;gap:3px;height:16px;font-size:11px;"></div>
+    <div id="bars" style="display:flex;gap:3px;align-items:flex-end;height:150px;"></div>
+    <div id="idxs" style="display:flex;gap:3px;font-size:11px;color:var(--color-text-tertiary);text-align:center;margin-top:4px;"></div>
+    <div id="marks" style="display:flex;gap:3px;text-align:center;"></div>
+  </div>
+  <div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:10px 12px;">
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;">对应代码 · 高亮当前执行行</div>
+    <div id="code" style="font-family:var(--font-mono);font-size:11px;line-height:1.4;overflow-x:auto;white-space:nowrap;"></div>
+    <div id="stack" style="font-size:11px;color:var(--color-text-tertiary);margin-top:8px;"></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <button id="play">播放</button>
+    <button id="prev">上一步</button>
+    <button id="next">下一步</button>
+    <button id="reset">重置</button>
+    <button id="shuffle">洗牌</button>
+    <span style="font-size:12px;color:var(--color-text-secondary);">速度</span>
+    <input id="speed" type="range" min="1" max="5" value="3" style="width:84px;">
+    <input id="scrub" type="range" min="0" max="1" value="0" style="flex:1;min-width:120px;">
+  </div>
+</div>
+<script>
+(function(){
+var N=12;
+var base=[42,17,89,5,63,28,74,36,91,12,55,23];
+var codeLines=[
+'void quick_sort(int q[], int l, int r) {',
+'  if (l >= r) return;',
+'  int i = l - 1, j = r + 1, x = q[l + r >> 1];',
+'  while (i < j) {',
+'    do i++; while (q[i] < x);',
+'    do j--; while (q[j] > x);',
+'    if (i < j) swap(q[i], q[j]);',
+'  }',
+'  quick_sort(q, l, j);',
+'  quick_sort(q, j + 1, r);',
+'}'
+];
+function buildSteps(input){
+  var q=input.slice(),steps=[],stack=[];
+  function snap(msg,line,s){
+    steps.push({msg:msg,line:line,arr:q.slice(),l:s.l,r:s.r,i:s.i,j:s.j,x:s.x,pivotIdx:s.pivotIdx,swapped:s.swapped||null,stack:stack.slice()});
+  }
+  function rec(l,r){
+    stack.push([l,r]);
+    snap('调用 quick_sort('+l+', '+r+')',1,{l:l,r:r,i:null,j:null,x:null,pivotIdx:null});
+    if(l>=r){
+      snap('l >= r，区间 ['+l+', '+r+'] 无需排序，返回',2,{l:l,r:r,i:null,j:null,x:null,pivotIdx:null});
+      stack.pop();return;
+    }
+    var i=l-1,j=r+1;
+    var p=(l+r)>>1,x=q[p];
+    var pi=p;
+    function S(){return {l:l,r:r,i:i,j:j,x:x,pivotIdx:pi};}
+    snap('取基准 x = q['+p+'] = '+x+'；i = '+i+'，j = '+j,3,S());
+    while(i<j){
+      snap('i = '+i+' < j = '+j+'，进入 while',4,S());
+      do{i++;snap('i++ → '+i+'：q[i] = '+q[i]+(q[i]>=x?' ≥ x，停下':' < x，继续'),5,S());}while(q[i]<x);
+      do{j--;snap('j-- → '+j+'：q[j] = '+q[j]+(q[j]<=x?' ≤ x，停下':' > x，继续'),6,S());}while(q[j]>x);
+      if(i<j){
+        snap('i = '+i+' < j = '+j+'，交换两端元素',7,S());
+        var t=q[i];q[i]=q[j];q[j]=t;
+        if(pi===i)pi=j;else if(pi===j)pi=i;
+        snap('交换完成：q['+i+'] = '+q[i]+'，q['+j+'] = '+q[j],7,{l:l,r:r,i:i,j:j,x:x,pivotIdx:pi,swapped:[i,j]});
+      }else{
+        snap('i = '+i+' ≥ j = '+j+'，不交换',7,S());
+      }
+    }
+    snap('划分结束：j = '+j+'，左侧 ≤ '+x+'，右侧 ≥ '+x,8,S());
+    stack.pop();
+    snap('递归左半区间 ['+l+', '+j+']',9,{l:l,r:j,i:null,j:null,x:null,pivotIdx:null});
+    rec(l,j);
+    snap('递归右半区间 ['+(j+1)+', '+r+']',10,{l:j+1,r:r,i:null,j:null,x:null,pivotIdx:null});
+    rec(j+1,r);
+  }
+  rec(0,input.length-1);
+  snap('排序完成',11,{l:null,r:null,i:null,j:null,x:null,pivotIdx:null});
+  return steps;
+}
+var barsEl=document.getElementById('bars'),pivotsEl=document.getElementById('pivots'),idxsEl=document.getElementById('idxs'),marksEl=document.getElementById('marks'),codeEl=document.getElementById('code'),msgEl=document.getElementById('msg'),stackEl=document.getElementById('stack'),counterEl=document.getElementById('counter'),scrub=document.getElementById('scrub'),speed=document.getElementById('speed');
+function cell(parent,cls){var d=document.createElement('div');d.style.flex='1';d.style.minWidth='0';if(cls)d.className=cls;parent.appendChild(d);return d;}
+var bars=[],vals=[],piv=[],idxs=[],marks=[];
+for(var k=0;k<N;k++){
+  var col=cell(barsEl);
+  col.style.cssText='flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%';
+  var v=document.createElement('div');v.className='vl';col.appendChild(v);vals.push(v);
+  var b=document.createElement('div');b.className='bar';b.style.width='100%';col.appendChild(b);bars.push(b);
+  piv.push(cell(pivotsEl));idxs.push(cell(idxsEl));marks.push(cell(marksEl,'mk'));
+}
+codeLines.forEach(function(t,idx){
+  var d=document.createElement('div');d.style.cssText='display:flex;gap:8px;padding:0 6px;border-radius:4px;';
+  var n=document.createElement('span');n.textContent=String(idx+1);n.style.cssText='color:var(--color-text-tertiary);flex:none;';
+  var c=document.createElement('span');c.textContent=t;
+  d.appendChild(n);d.appendChild(c);codeEl.appendChild(d);
+});
+var steps=buildSteps(base),cur=0,timer=null;
+var delays=[1200,800,520,330,190];
+scrub.max=steps.length-1;
+function render(){
+  var s=steps[cur];
+  msgEl.textContent=s.msg;
+  counterEl.textContent='步骤 '+(cur+1)+' / '+steps.length;
+  stackEl.textContent='递归栈：'+(s.stack.length?s.stack.map(function(a){return '['+a[0]+','+a[1]+']';}).join(' → '):'空');
+  for(var k=0;k<N;k++){
+    var inSeg=s.l!==null&&k>=s.l&&k<=s.r;
+    var sw=s.swapped&&s.swapped.indexOf(k)>=0;
+    var bar=bars[k],val=vals[k];
+    bar.style.boxSizing='border-box';
+    bar.style.height=Math.round(6+s.arr[k]*1.1)+'px';
+    if(sw){bar.style.background='#F5C4B3';bar.style.border='0.5px solid #D85A30';val.style.color='#712B13';}
+    else if(inSeg){bar.style.background='#E6F1FB';bar.style.border='0.5px solid #85B7EB';val.style.color='#0C447C';}
+    else{bar.style.background='#F1EFE8';bar.style.border='0.5px solid #D3D1C7';val.style.color='#5F5E5A';}
+    if(s.pivotIdx===k)bar.style.border='1.5px dashed #185FA5';
+    val.textContent=s.arr[k];
+    piv[k].textContent=s.pivotIdx===k?('x='+s.x):'';
+    piv[k].style.color='#185FA5';
+    idxs[k].textContent=k;
+    var tags=[];
+    if(k===s.l)tags.push('l');
+    if(k===s.r)tags.push('r');
+    if(k===s.i)tags.push('i');
+    if(k===s.j)tags.push('j');
+    marks[k].textContent=tags.join(' ');
+    marks[k].style.color=tags.indexOf('i')>=0?'#993C1D':(tags.indexOf('j')>=0?'#185FA5':'var(--color-text-tertiary)');
+  }
+  for(var c2=0;c2<codeEl.children.length;c2++){
+    var on=(c2===s.line-1);
+    codeEl.children[c2].style.background=on?'#E6F1FB':'transparent';
+    codeEl.children[c2].style.color=on?'#0C447C':'var(--color-text-primary)';
+  }
+  scrub.value=cur;
+}
+function pause(){if(timer){clearInterval(timer);timer=null;}document.getElementById('play').textContent='播放';}
+function play(){if(timer)return;if(cur>=steps.length-1){cur=0;render();}timer=setInterval(function(){if(cur>=steps.length-1){pause();return;}cur++;render();},delays[Number(speed.value)-1]);document.getElementById('play').textContent='暂停';}
+function reload(){pause();steps=buildSteps(base);scrub.max=steps.length-1;cur=0;render();}
+document.getElementById('play').onclick=function(){timer?pause():play();};
+document.getElementById('prev').onclick=function(){pause();cur=Math.max(0,cur-1);render();};
+document.getElementById('next').onclick=function(){pause();cur=Math.min(steps.length-1,cur+1);render();};
+document.getElementById('reset').onclick=function(){reload();};
+document.getElementById('shuffle').onclick=function(){for(var i=N-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=base[i];base[i]=base[j];base[j]=t;}reload();};
+speed.addEventListener('input',function(){if(timer){pause();play();}});
+scrub.addEventListener('input',function(){pause();cur=Number(scrub.value);render();});
+render();
+})();
+</script>
+</body>
+</html>
