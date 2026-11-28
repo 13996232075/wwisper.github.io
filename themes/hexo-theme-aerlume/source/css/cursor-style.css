@@ -13,7 +13,7 @@ html, body {
   cursor: url('../img/cursors/default.png') 2 2, default;
 }
 
-/* ===== 其他所有操作状态：皮卡丘 ===== */
+/* ===== 其他所有操作状态：皮卡丘（fallback 用 default，避免回退成手型） ===== */
 a,
 button,
 .site-nav-toggle button,
@@ -44,5 +44,16 @@ input:disabled,
 h1, h2, h3, h4, h5, h6,
 .index-about i,
 .site-title {
-  cursor: url('../img/cursors/pointer.png') 8 8, pointer;
+  cursor: url('../img/cursors/pointer.png') 8 8, default;
+}
+
+/* ===== 点击 / 按下时：也显示皮卡丘（:active 状态） ===== */
+a:active,
+button:active,
+[role="button"]:active,
+.clickable:active,
+input:active,
+select:active,
+textarea:active {
+  cursor: url('../img/cursors/pointer.png') 8 8, default;
 }
