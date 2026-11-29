@@ -1,69 +1,41 @@
-/**
- * 自定义鼠标光标 —— 闪电箭头 + 皮卡丘
- *
- * 状态说明（只有两种）：
- * - 普通移动 / 默认状态：黄色闪电箭头（default.png）
- * - 其他所有操作状态（链接、文本、点击、加载等）：皮卡丘（pointer.png）
- *
- * 图片路径用相对路径 ../img/cursors/，兼容子路径部署。
- */
-
-/* ===== 默认 / 普通移动：闪电箭头 ===== */
-html, body {
-  cursor: url('../img/cursors/default.png') 2 2, default;
+:root {
+  --blog-cursor-default: url('../img/cursors/default.png') 2 2, default;
+  --blog-cursor-pikachu: url('../img/cursors/pointer.png') 8 8, default;
 }
 
-/* ===== 其他所有操作状态：皮卡丘（fallback 用 default，避免回退成手型） ===== */
-a,
-button,
-.site-nav-toggle button,
-.index-container .nav a,
-.post-toc a,
-.donate a,
-[role="button"],
-.clickable,
-.post-content,
-.article-content,
-article,
-p,
-.index-middle .index-about,
-textarea,
-input[type="text"],
-input[type="search"],
-input,
-select,
-code,
-pre,
-img,
-[title],
-abbr[title],
-button:disabled,
-input:disabled,
-[disabled],
-[draggable="true"],
-h1, h2, h3, h4, h5, h6,
-.index-about i,
-.site-title {
-  cursor: url('../img/cursors/pointer.png') 8 8, default;
+html,
+body,
+.toc-article ol,
+.nav .avatar-name div.avatar {
+  cursor: var(--blog-cursor-default);
 }
 
-/* ===== 点击 / 按下时：也显示皮卡丘（:active 状态） ===== */
-a:active,
-button:active,
-[role="button"]:active,
-.clickable:active,
-input:active,
-select:active,
-textarea:active {
-  cursor: url('../img/cursors/pointer.png') 8 8, default;
+/* 同时覆盖按钮内的图标、文字和已有的主题光标。 */
+:is(a[href], button:enabled, [role="button"]:not([aria-disabled="true"]), summary, .clickable,
+    input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"]):enabled) {
+  &,
+  & * {
+    cursor: var(--blog-cursor-pikachu) !important;
+  }
 }
 
-/* ===== 等待 / 加载中：也用皮卡丘（避免系统转圈光标） ===== */
+#search-bg,
+.code-modal-overlay,
+.lb-overlay,
+.lb-img:not(.is-zoomed),
+img[data-lb-index] {
+  cursor: var(--blog-cursor-pikachu) !important;
+}
+
+/* 普通区域按下鼠标时切换，松开后恢复原本光标。 */
+html:is(:active, :has(:active)),
+html:is(:active, :has(:active)) * {
+  cursor: var(--blog-cursor-pikachu) !important;
+}
+
 .waiting,
 .loading,
 [data-loading="true"],
-[aria-busy="true"],
-body.waiting,
-body.loading {
-  cursor: url('../img/cursors/pointer.png') 8 8, default;
+[aria-busy="true"] {
+  cursor: var(--blog-cursor-pikachu);
 }
