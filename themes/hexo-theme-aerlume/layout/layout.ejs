@@ -1,7 +1,29 @@
 <!DOCTYPE html>
+<%
+const subtitleQuotes = Array.isArray(config.subtitle_quotes)
+    ? [...new Set(config.subtitle_quotes
+        .filter(quote => typeof quote === 'string')
+        .map(quote => quote.trim())
+        .filter(Boolean))]
+    : [];
+const subtitle = subtitleQuotes[0] || config.subtitle;
+const rotateSubtitle = subtitleQuotes.length > 1;
+
+function renderSubtitle() { %>
+    <i><% if (rotateSubtitle) { %><span class="subtitle-rotator" data-subtitle-rotator>
+        <% for (const quote of subtitleQuotes) { %>
+        <span class="subtitle-rotator__measure" data-subtitle-quote hidden aria-hidden="true"><%= quote %></span>
+        <% } %>
+        <span class="subtitle-rotator__fallback"><%= subtitle %></span>
+        <span class="subtitle-rotator__text" data-subtitle-output hidden aria-hidden="true"></span>
+    </span><% } else { %><%= subtitle %><% } %></i>
+<% } %>
 <html lang=<%= config.language === 'zh' ? 'zh-CN' : config.language %>>
 <%- partial('_partial/head') %>
 <body>
+<% if (rotateSubtitle) { %>
+<link rel="stylesheet" href="<%= url_for('css/subtitle-rotator.css') %>">
+<% } %>
 
 <div class="site-nav-toggle" id="site-nav-toggle">
     <button type="button" aria-controls="nav-content" aria-expanded="false" aria-label="打开站点导航">
@@ -11,12 +33,12 @@
     </button>
 </div>
 
-<div class="index-about">
-    <i> <%= config.subtitle %> </i>
+<div class="index-about<%= rotateSubtitle ? ' index-about--rotating' : '' %>">
+    <% renderSubtitle(); %>
 </div>
 
 <div class="index-about-mobile">
-    <i><%= config.subtitle %></i>
+    <% renderSubtitle(); %>
 </div>
 
 <div class="index-container<%= is_current('/404') ? ' is-notfound' : '' %>">
@@ -40,6 +62,9 @@
     window.isPost = <%- is_post() %>
 </script>
 <%- js('js/index.js') %>
+<% if (rotateSubtitle) { %>
+<script src="<%= url_for('js/subtitle-rotator.js') %>" defer></script>
+<% } %>
 
 <!-- 不蒜子统计 - 异步加载 -->
 <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>

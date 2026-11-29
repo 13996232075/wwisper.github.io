@@ -1,0 +1,35 @@
+.subtitle-rotator {
+    display: inline-grid;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font: inherit;
+}
+
+.subtitle-rotator > span {
+    grid-area: 1 / 1;
+    font: inherit;
+}
+
+/* Overlaid full quotes reserve the height needed at the current width. */
+.subtitle-rotator__measure[hidden] {
+    display: block;
+    visibility: hidden;
+}
+
+.subtitle-rotator.is-typing .subtitle-rotator__text[hidden] {
+    display: block;
+}
+
+.subtitle-rotator.is-typing .subtitle-rotator__fallback {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.index-about--rotating {
+    opacity: 1;
+    animation: none;
+}

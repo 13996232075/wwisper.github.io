@@ -5,6 +5,10 @@
 # Site
 title: Whisper的博客
 subtitle: Tomorrow everything will be fine.
+subtitle_quotes:
+  - 'Tomorrow everything will be fine.'
+  - '记录成长，记录心得'
+  - '慢慢的，顺顺的'
 description: 记录学习过程与心得
 author: Whisper
 language: zh
