@@ -31,7 +31,7 @@ const entranceUrl = siteUrl(indexPath ? '/' + indexPath + '/' : '/') + '?entranc
   <script defer src="<%= siteUrl('js/subtitle-rotator.js') %>"></script>
   <% } %>
   <link rel="stylesheet" href="<%= siteUrl('css/cursor-style.css') %>">
-  <link rel="stylesheet" href="<%= siteUrl('css/welcome.css') %>">
+  <link rel="stylesheet" href="<%= siteUrl('css/welcome.css') %>?v=full-background-1">
   <script defer src="<%= siteUrl('js/cursor-effect.js') %>"></script>
   <%- partial('_partial/analytics', null, { cache: false }) %>
 </head>
@@ -39,7 +39,7 @@ const entranceUrl = siteUrl(indexPath ? '/' + indexPath + '/' : '/') + '?entranc
   <main class="welcome">
     <div class="welcome__layout">
       <div class="intro">
-        <img class="avatar" src="<%= siteUrl(config['sidebar-avatar'] || 'img/avatar.png') %>" alt="" width="58" height="58">
+        <img class="avatar" src="<%= siteUrl(config['sidebar-avatar'] || 'img/avatar.png') %>" alt="" width="68" height="68">
         <h1 class="title"><%= config.title %></h1>
         <% if (rotateSubtitle) { %>
         <p class="subtitle">
@@ -57,14 +57,16 @@ const entranceUrl = siteUrl(indexPath ? '/' + indexPath + '/' : '/') + '?entranc
         <a class="enter" href="<%= entranceUrl %>">进入博客</a>
       </div>
       <div class="illustration" aria-hidden="true">
-        <span class="spark spark--high"></span>
-        <span class="spark spark--low"></span>
-        <span class="spark spark--small"></span>
-        <span class="speed-lines"></span>
-        <span class="ring"></span>
-        <span class="planet"><span class="planet__bands"></span></span>
-        <span class="ring ring--front"></span>
-        <span class="orbit-track"><span class="orbit-dot"></span></span>
+        <div class="illustration__art">
+          <span class="spark spark--high"></span>
+          <span class="spark spark--low"></span>
+          <span class="spark spark--small"></span>
+          <span class="speed-lines"></span>
+          <span class="ring"></span>
+          <span class="planet"><span class="planet__bands"></span></span>
+          <span class="ring ring--front"></span>
+          <span class="orbit-track"><span class="orbit-dot"></span></span>
+        </div>
       </div>
     </div>
   </main>

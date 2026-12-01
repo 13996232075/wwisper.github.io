@@ -1,7 +1,6 @@
 :root {
   color-scheme: light;
   --page: #fafbfc;
-  --paper: #fff;
   --text: #444;
   --accent: #4990e2;
   --link: #255d98;
@@ -13,33 +12,44 @@
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--page);
   color: var(--text);
   font-family: "Aerlume Local", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 
 .welcome {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  align-items: center;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: clamp(1rem, 4vmin, 4rem) clamp(1rem, 5vw, 5rem);
+  background: linear-gradient(148deg, #edf5ff 0 57%, #f8fbff 57.2%);
+}
+
+.welcome::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle, #7098bd80 0 .65px, transparent .95px) 0 0 / 6px 6px;
+  mask-image: linear-gradient(146deg, #0006, transparent 28% 60%, #0009);
 }
 
 .welcome__layout {
   display: grid;
-  grid-template-columns: minmax(0, .86fr) minmax(0, 1.2fr);
-  gap: clamp(1.1rem, 4.5vw, 4.75rem);
-  align-items: center;
-  width: min(100%, 85rem);
-  margin-inline: auto;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
 }
 
-.intro { min-width: 0; }
+.intro {
+  align-self: center;
+  min-width: 0;
+  padding: clamp(1.75rem, 6vmin, 5rem) clamp(1.5rem, 7.4vw, 8rem);
+}
 
 .avatar {
   display: block;
-  width: clamp(2.75rem, 5vw, 3.625rem);
+  width: clamp(3.125rem, 5.25vw, 4.25rem);
   height: auto;
   aspect-ratio: 1;
   border: 1px solid #dae5f0;
@@ -49,18 +59,18 @@ body {
 }
 
 .title {
-  margin: .8rem 0 0;
-  font-size: clamp(1.65rem, 3.2vw, 2.55rem);
+  margin: clamp(.85rem, 1.55vw, 1.15rem) 0 0;
+  font-size: clamp(1.85rem, 3.65vw, 3.125rem);
   font-weight: 550;
   letter-spacing: -.035em;
   line-height: 1.26;
 }
 
 .subtitle {
-  margin: .65rem 0 0;
+  margin: .75rem 0 0;
   color: #526477;
   font-family: "Courier Prime", "Cascadia Mono", Consolas, "Microsoft YaHei", monospace;
-  font-size: .9375rem;
+  font-size: clamp(.95rem, 1.24vw, 1.0625rem);
   line-height: 1.65;
 }
 
@@ -88,14 +98,14 @@ body {
   align-items: center;
   justify-content: center;
   gap: .65rem;
-  min-height: 2.75rem;
-  margin-block-start: clamp(1.2rem, 4vh, 1.75rem);
-  padding: .52rem 1.2rem;
+  min-height: 3.25rem;
+  margin-block-start: clamp(1.15rem, 4svh, 2rem);
+  padding: .62rem 1.45rem;
   border: 1px solid #b9d4ef;
   border-radius: 999px;
   background: #edf5fe;
   color: var(--link);
-  font-size: .875rem;
+  font-size: .975rem;
   font-weight: 550;
   line-height: 1.5;
   text-decoration: none;
@@ -103,8 +113,8 @@ body {
 
 .enter::after {
   content: "";
-  width: .39rem;
-  height: .39rem;
+  width: .44rem;
+  height: .44rem;
   border-top: 1px solid currentColor;
   border-right: 1px solid currentColor;
   transform: rotate(45deg);
@@ -116,22 +126,16 @@ body {
 .illustration {
   position: relative;
   isolation: isolate;
+  display: grid;
+  place-items: center;
   overflow: hidden;
-  width: 100%;
-  width: min(100%, 82svh);
-  justify-self: center;
-  aspect-ratio: 1.16;
-  border: 1px solid #c1d4e6;
-  border-radius: .35rem;
-  background: linear-gradient(148deg, #edf5ff 0 57%, #f8fbff 57.2%);
 }
 
-.illustration::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, #7098bd80 0 .65px, transparent .95px) 0 0 / 6px 6px;
-  mask-image: linear-gradient(146deg, #000b, transparent 41% 63%, #0009);
+.illustration__art {
+  position: relative;
+  width: min(100%, 51rem);
+  width: min(100%, 90svh, 51rem);
+  aspect-ratio: 1.16;
 }
 
 .spark {
@@ -165,7 +169,7 @@ body {
   position: absolute;
   top: 51%;
   left: 50%;
-  width: 82%;
+  width: 86%;
   height: 29%;
   transform: translate(-50%, -50%) rotate(-25deg);
 }
@@ -196,7 +200,7 @@ body {
   z-index: 2;
   top: 51%;
   left: 50%;
-  width: 45%;
+  width: 49%;
   aspect-ratio: 1;
   overflow: hidden;
   border: 2px solid var(--ink);
@@ -258,8 +262,8 @@ body {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .orbit-dot { animation: orbit 8.6s linear infinite; }
-    .orbit-track { animation: orbit-depth 8.6s steps(1, end) infinite; }
+    .orbit-dot { animation: orbit 6s linear infinite; }
+    .orbit-track { animation: orbit-depth 6s steps(1, end) infinite; }
   }
 }
 
@@ -271,10 +275,15 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .planet__bands { animation: planet-spin 24s linear infinite; }
+  .planet__bands { animation: planet-spin 14s linear infinite; }
 
-  .illustration, .avatar, .title, .subtitle, .enter {
+  .avatar, .title, .subtitle, .enter {
     animation: arrive 520ms var(--ease-out) both;
+  }
+
+  .illustration__art {
+    animation: arrive 520ms var(--ease-out) both,
+      planet-float 4.8s ease-in-out 520ms infinite;
   }
 
   .avatar { animation-delay: 45ms; }
@@ -293,23 +302,42 @@ body {
   to { transform: rotate(334deg); }
 }
 
+@keyframes planet-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 clamp(-12px, -1.4vmin, -5px); }
+}
+
 @keyframes arrive {
   from { opacity: 0; transform: translateY(7px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (max-width: 45rem) and (min-height: 28rem), (max-width: 30rem) {
+@media (max-width: 45rem) and (min-height: 28rem), (max-width: 36rem) {
   .welcome__layout {
     grid-template-columns: minmax(0, 1fr);
-    text-align: center;
-    max-width: 31rem;
+    grid-template-rows: auto 1fr;
   }
 
-  .illustration { grid-row: 1; aspect-ratio: 1.45; }
+  .intro {
+    padding: clamp(1.25rem, 4svh, 2rem) clamp(1.25rem, 6vw, 3rem);
+    text-align: center;
+  }
+
+  .illustration {
+    grid-row: 1;
+    min-height: clamp(12rem, 48svh, 26rem);
+  }
+
+  .illustration__art {
+    width: min(100%, 33rem);
+    width: min(100%, 68svh, 33rem);
+    aspect-ratio: 1.45;
+  }
+
   .avatar { margin-inline: auto; }
 }
 
-/* Keep the existing glow visible against the white welcome page. */
+/* Keep the pointer glow visible against the light welcome background. */
 body > #cursor-dot { mix-blend-mode: normal; }
 body > #cursor-dot:not([style]) { visibility: hidden; }
 
