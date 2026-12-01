@@ -3,7 +3,6 @@
   --page: #fafbfc;
   --paper: #fff;
   --text: #444;
-  --line: #e6ebf0;
   --accent: #4990e2;
   --link: #255d98;
   --ink: #395570;
@@ -14,7 +13,7 @@
 
 body {
   margin: 0;
-  background: var(--page);
+  background: var(--paper);
   color: var(--text);
   font-family: "Aerlume Local", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
@@ -23,8 +22,8 @@ body {
   display: grid;
   align-items: center;
   min-height: 100vh;
-  min-height: 100svh;
-  padding: clamp(1rem, 5vw, 5rem);
+  min-height: 100dvh;
+  padding: clamp(1rem, 4vmin, 4rem) clamp(1rem, 5vw, 5rem);
 }
 
 .welcome__layout {
@@ -32,11 +31,8 @@ body {
   grid-template-columns: minmax(0, .86fr) minmax(0, 1.2fr);
   gap: clamp(1.1rem, 4.5vw, 4.75rem);
   align-items: center;
-  width: min(100%, 73rem);
+  width: min(100%, 85rem);
   margin-inline: auto;
-  padding: clamp(1.25rem, 4vw, 3.75rem);
-  border: 1px solid var(--line);
-  background: var(--paper);
 }
 
 .intro { min-width: 0; }
@@ -122,6 +118,8 @@ body {
   isolation: isolate;
   overflow: hidden;
   width: 100%;
+  width: min(100%, 82svh);
+  justify-self: center;
   aspect-ratio: 1.16;
   border: 1px solid #c1d4e6;
   border-radius: .35rem;
@@ -311,7 +309,7 @@ body {
   .avatar { margin-inline: auto; }
 }
 
-/* Keep the existing glow visible against the white welcome panel. */
+/* Keep the existing glow visible against the white welcome page. */
 body > #cursor-dot { mix-blend-mode: normal; }
 body > #cursor-dot:not([style]) { visibility: hidden; }
 
