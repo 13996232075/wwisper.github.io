@@ -28,7 +28,7 @@
     <div class="contents" id="nav-content" aria-label="站点导航">
         <ul>
             <li <% if(is_home()){ %> <%- "class=active" %> <% } %>>
-                <a href="<%= url_for(config.home_dir || '/') %>">
+                <a href="<%= url_for(config.home_dir || config.index_generator.path || '/') %>">
                     <i class="iconfont icon-shouye1"></i>
                     <span><%= __('nav.home') %></span>
                 </a>

@@ -1,0 +1,69 @@
+/* Use a single entrance for the quote wrapper, including the static fallback. */
+html.from-welcome body > .index-about {
+  opacity: 1;
+  animation: none;
+}
+
+@keyframes aerlume-welcome-enter {
+  from {
+    opacity: var(--welcome-enter-opacity, 0.42);
+    translate: 0 var(--welcome-enter-offset, 8px);
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.from-welcome {
+    --welcome-enter-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html.from-welcome body > :is(.index-about, .index-about-mobile) {
+    --welcome-enter-offset: 6px;
+    animation: aerlume-welcome-enter 540ms var(--welcome-enter-easing);
+  }
+
+  /* Aerlume controls when this button and its fixed header are displayed. */
+  html.from-welcome body > .site-nav-toggle > button {
+    --welcome-enter-opacity: 0.72;
+    --welcome-enter-offset: 3px;
+    animation: aerlume-welcome-enter 440ms var(--welcome-enter-easing) 110ms backwards;
+  }
+
+  html.from-welcome .index-middle > .post-preview-container > article.post-preview {
+    animation: aerlume-welcome-enter 470ms var(--welcome-enter-easing) var(--welcome-row-delay, 220ms) backwards;
+  }
+
+  /* Hold the delay at 440ms from the sixth row onward. */
+  html.from-welcome .post-preview-container > article.post-preview:nth-of-type(2) {
+    --welcome-row-delay: 264ms;
+  }
+  html.from-welcome .post-preview-container > article.post-preview:nth-of-type(3) {
+    --welcome-row-delay: 308ms;
+  }
+  html.from-welcome .post-preview-container > article.post-preview:nth-of-type(4) {
+    --welcome-row-delay: 352ms;
+  }
+  html.from-welcome .post-preview-container > article.post-preview:nth-of-type(5) {
+    --welcome-row-delay: 396ms;
+  }
+  html.from-welcome .post-preview-container > article.post-preview:nth-of-type(n+6) {
+    --welcome-row-delay: 440ms;
+  }
+
+  /* Reveal focused controls in place while the other elements continue. */
+  html.from-welcome :is(.index-left > .nav, .site-nav-toggle > button, .post-preview-container > article.post-preview):focus-within {
+    --welcome-enter-opacity: 1;
+    --welcome-enter-offset: 0px;
+  }
+}
+
+/* Match Aerlume's mobile breakpoint so its fixed menu keeps its viewport position. */
+@media (prefers-reduced-motion: no-preference) and (width > 680px) {
+  html.from-welcome .index-left > .nav {
+    --welcome-enter-opacity: 0.58;
+    animation: aerlume-welcome-enter 480ms var(--welcome-enter-easing) 110ms backwards;
+  }
+}

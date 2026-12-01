@@ -116,6 +116,14 @@ var keywords = escapeAttribute(pageKeywords);
 
     <!-- 关键 CSS：主样式同步加载 -->
     <%- css('css/aerlume.css') %>
+    <% if (is_home_first_page()) { %>
+    <%- css('css/blog-entrance.css') %>
+    <script>
+        if (new URLSearchParams(location.search).get('entrance') === '1') {
+            document.documentElement.classList.add('from-welcome');
+        }
+    </script>
+    <% } %>
 
     <%- local_font() %>
 
