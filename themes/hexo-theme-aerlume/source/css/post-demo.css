@@ -1,0 +1,147 @@
+.index-container .index-middle:has(> .post-container--with-demo) {
+    max-width: 1180px;
+}
+
+@media screen and (max-width: 680px) {
+    .index-container .index-middle:has(> .post-container--with-demo) {
+        align-self: stretch;
+    }
+}
+
+.post-container--with-demo {
+    container-type: inline-size;
+}
+
+.post-container--with-demo .post-demo-layout {
+    display: grid;
+    grid-template-areas: "demo" "content";
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.post-container--with-demo .post-content {
+    grid-area: content;
+    min-width: 0;
+}
+
+.post-container--with-demo .post-content > :is(h1, h2, h3):first-child {
+    margin-top: 0;
+}
+
+.post-container--with-demo .post-demo-panel {
+    grid-area: demo;
+    justify-self: stretch;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 560px;
+    padding: 4px;
+    border: 1px solid #e0e8f2;
+    border-radius: 12px;
+    background: #fbfcfe;
+    box-shadow: 0 8px 24px rgb(35 60 95 / 6%);
+}
+
+.post-container--with-demo .post-demo-panel iframe {
+    display: block;
+    width: 100%;
+    height: 700px;
+    border: 0;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.post-container--with-demo .post-demo-toolbar:has(> :not([hidden])) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.post-container--with-demo .post-demo-tabs:not([hidden]) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 8px;
+    background: #eef3f8;
+}
+
+.post-container--with-demo .post-demo-tabs [role="tab"] {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #47566b;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.post-container--with-demo .post-demo-tabs [role="tab"]:hover {
+    background: #e4edf7;
+}
+
+.post-container--with-demo .post-demo-tabs [aria-selected="true"] {
+    border-color: #ccdcef;
+    background: #fff;
+    color: #174e88;
+    font-weight: 700;
+    box-shadow: 0 1px 2px rgb(35 60 95 / 8%);
+}
+
+.post-container--with-demo .post-demo-toolbar :is(button, a):focus-visible {
+    outline: 2px solid #2465aa;
+    outline-offset: -3px;
+}
+
+.post-container--with-demo .post-demo-expand {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    min-height: 44px;
+    margin: 3px 0;
+    padding: 6px 12px;
+    border: 1px solid #ccdcef;
+    border-radius: 6px;
+    background: #fff;
+    color: #174e88;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.post-container--with-demo .post-demo-expand:hover {
+    background: #e4edf7;
+}
+
+/* Use the available article width so expanding the theme navigation still fits. */
+@container (min-width: 860px) {
+    .post-container--with-demo .post-demo-layout {
+        grid-template-areas: "content demo";
+        grid-template-columns: minmax(0, 1fr) clamp(390px, 40%, 448px);
+        gap: clamp(24px, 3cqw, 36px);
+    }
+
+    .post-container--with-demo .post-demo-panel {
+        padding: 6px;
+    }
+
+    .post-container--with-demo .post-demo-panel iframe {
+        height: 680px;
+    }
+
+    @media (min-height: 800px) {
+        .post-container--with-demo .post-demo-panel {
+            position: sticky;
+            top: 20px;
+        }
+    }
+}
+

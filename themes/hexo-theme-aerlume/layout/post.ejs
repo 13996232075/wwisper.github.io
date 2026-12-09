@@ -1,4 +1,16 @@
-<div class="post-container">
+<%
+const postDemos = Array.isArray(page.post_demos)
+    ? page.post_demos.filter(demo => demo && demo.path && demo.title)
+    : [];
+if (!postDemos.length && page.post_demo) postDemos.push(page.post_demo);
+const hasDemo = postDemos.length > 0;
+const hasDemoTabs = postDemos.length > 1;
+%>
+<% if (hasDemo) { %>
+<%- css('css/post-demo.css') %>
+<script src="<%= url_for('js/post-demo.js') %>" defer></script>
+<% } %>
+<div class="post-container<%= hasDemo ? ' post-container--with-demo' : '' %>">
     <div class="post-title">
         <%- page.title.replace(/[<>&"]/g,function(c){
             return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];
@@ -21,6 +33,35 @@
 </span>
     </div>
     <%- partial('_partial/toc', {item: Object.assign({}, page, {toc_mobile: true}), index: false}) %>
+    <% if (hasDemo) { %>
+    <% const demoTitle = hasDemoTabs ? '动画演示' : postDemos[0].title; %>
+    <div class="post-demo-layout">
+        <aside class="post-demo-panel" aria-label="<%= demoTitle %>">
+            <div id="post-demo-view">
+                <div class="post-demo-toolbar">
+                    <% if (hasDemoTabs) { %>
+                    <div class="post-demo-tabs" role="tablist" aria-label="选择动画" data-post-demo-tabs hidden>
+                        <% postDemos.forEach((demo, index) => { %>
+                        <button type="button" role="tab" id="post-demo-tab-<%= index %>" aria-controls="post-demo-pane-<%= index %>" aria-selected="<%= index === 0 %>" tabindex="<%= index === 0 ? 0 : -1 %>"><%= demo.label || demo.title %></button>
+                        <% }); %>
+                    </div>
+                    <% } %>
+                    <a class="post-demo-expand" data-post-demo-expand href="<%= url_for(postDemos[0].path) %>" target="_blank" rel="noopener" aria-label="放大，在新标签页打开动画">放大</a>
+                </div>
+                <div class="post-demo-frames">
+                    <% postDemos.forEach((demo, index) => { %>
+                        <% if (hasDemoTabs) { %>
+                    <div role="tabpanel" id="post-demo-pane-<%= index %>" aria-labelledby="post-demo-tab-<%= index %>"<% if (index > 0) { %> hidden<% } %>>
+                        <% } %>
+                        <iframe <%= index === 0 ? 'src' : 'data-src' %>="<%= url_for(demo.path) %>" title="<%= demo.title %>" width="440" height="700"></iframe>
+                        <% if (hasDemoTabs) { %>
+                    </div>
+                        <% } %>
+                    <% }); %>
+                </div>
+            </div>
+        </aside>
+    <% } %>
     <div class="post-content <% if(config.post_style && !config.post_style.indent) {%>no-indent<% } %>">
         <%- page.content %>
         <% if(config.donate){%>
@@ -31,4 +72,7 @@
             <div class="giscus"></div>
         <% } %>
     </div>
+    <% if (hasDemo) { %>
+    </div>
+    <% } %>
 </div>

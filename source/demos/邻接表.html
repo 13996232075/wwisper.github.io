@@ -1,0 +1,402 @@
+---
+layout: false
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>邻接表 · 动画演示</title>
+<style>
+:root{
+  --bg:#0d0f17; --panel:#151827; --panel2:#1b1f31; --ink:#e7e9f2; --muted:#8b91a8;
+  --line:#2a2f45; --purple:#8b5cf6; --purple-bright:#a78bfa; --purple-soft:#2b2450;
+  --purple-border:#7c5ce0; --green:#34d399; --amber:#fbbf24;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;padding:14px;overflow:hidden}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 13px}
+.title{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 9px;display:flex;align-items:center;gap:7px}
+.title .bar{width:3px;height:13px;background:var(--purple);border-radius:2px}
+
+.sidebar{min-height:0;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.brand{padding:5px 6px}
+.brand h1{margin:0 0 3px;font-size:19px;letter-spacing:.3px}
+.brand p{margin:0;font-size:11px;color:var(--muted)}
+.nbox{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-bottom:9px}
+.nbox input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;text-align:center;
+  color:var(--ink);background:var(--panel2)}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;
+  padding:8px 10px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--purple-border);background:#242942}
+button.primary{background:var(--purple);border-color:var(--purple);color:#fff;width:100%;padding:10px}
+button.primary:hover{background:#7c3aed}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.speed{display:block;font-size:11px;color:var(--muted);margin-top:12px}
+.speed .sp-head{display:flex;justify-content:space-between;margin-bottom:4px}
+.speed input{width:100%;accent-color:var(--purple)}
+.progress{height:6px;background:#262b40;border-radius:99px;overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;background:var(--purple);width:0%;transition:width .12s}
+.stats-v{display:flex;flex-direction:column;gap:6px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);
+  border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11px;color:var(--muted)}
+.stat-row b{font-size:14px;color:var(--purple-bright);font-family:var(--mono)}
+.hint{font-size:11px;line-height:1.8;color:var(--muted);margin:0}
+
+.main{min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+
+.msg{display:flex;align-items:center;gap:9px;min-height:40px;font-size:13px;font-weight:600;line-height:1.5}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--purple)}
+.msg[data-t="output"] .dot,.msg[data-t="done"] .dot{background:var(--green)}
+.msg[data-t="edge"] .dot{background:var(--amber)}
+
+/* 图 */
+.graph-card{flex:1;min-height:0;display:flex;flex-direction:column}
+.graph-box{flex:1;min-height:0;position:relative}
+#graph{width:100%;height:100%;display:block}
+.nlabel{font-size:14px;font-weight:700;fill:#fff}
+.node{fill:#3b2f78;stroke:var(--purple-border);stroke-width:2}
+.node.hl{fill:var(--purple);stroke:var(--purple-bright)}
+.node.from{fill:var(--amber);stroke:#fcd34d}
+.node.to{fill:var(--purple);stroke:var(--purple-bright)}
+.edge{stroke:#4a3f8f;stroke-width:2.5;fill:none;opacity:.55}
+.edge.hl{stroke:var(--purple-bright);stroke-width:3.5;opacity:1;filter:drop-shadow(0 0 4px rgba(167,139,250,.8))}
+.arrow{fill:#4a3f8f;opacity:.55}
+.arrow.hl{fill:var(--purple-bright);opacity:1}
+
+/* 邻接表 —— 每个顶点一行，邻居是紫色格子 */
+.adj-card{flex:1;min-height:0;display:flex;flex-direction:column}
+.adj-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.arow{display:flex;align-items:center;gap:8px}
+.akey{flex:none;width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:8px;
+  background:var(--panel2);border:1px solid var(--line);font-family:var(--mono);font-weight:700;font-size:16px;color:var(--muted)}
+.akey.hl{background:var(--purple-soft);border-color:var(--purple-border);color:var(--purple-bright)}
+.akey.from{background:#3a2f16;border-color:#a16207;color:var(--amber)}
+.acells{flex:1;display:flex;align-items:center;gap:6px;min-height:46px;padding:5px 8px;
+  border:1px solid var(--line);border-radius:9px;background:#12141f}
+.cell{min-width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:8px;
+  background:var(--purple-soft);border:1px solid var(--purple-border);
+  font-family:var(--mono);font-size:16px;font-weight:700;color:var(--purple-bright)}
+.cell.new{background:var(--purple);border-color:var(--purple-bright);color:#fff;
+  box-shadow:0 0 14px rgba(139,92,246,.6);animation:pop .28s ease}
+.arrow-mini{color:var(--muted);font-size:13px;font-family:var(--mono)}
+.null-mark{color:#565c74;font-size:13px;font-family:var(--mono)}
+@keyframes pop{from{transform:scale(.6);opacity:.4}to{transform:scale(1);opacity:1}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:10.5px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+.code-card{flex:1.1;min-height:150px;display:flex;flex-direction:column}
+.code{position:relative;flex:1;min-height:0;overflow:auto;border-radius:9px;background:#0f111c;
+  font-family:var(--mono);font-size:12px;line-height:1.65}
+.cline{display:flex;padding:0 10px;white-space:pre;border-left:3px solid transparent}
+.cline .ln{width:22px;flex:none;color:#4b526b;user-select:none;text-align:right;margin-right:12px}
+.cline code{color:#c8cdde}
+.cline.active{background:#241e45;border-left-color:var(--purple)}
+.cline.active code{color:#ede9fe;font-weight:700}
+.cline.active .ln{color:var(--purple-bright)}
+
+@media(max-width:1100px),(max-height:660px){
+  body{overflow:auto}
+  .wrap{height:auto;min-height:100vh;grid-template-columns:1fr}
+  .sidebar{overflow:visible;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .main{grid-template-columns:1fr}
+  .col{min-height:auto}
+  .graph-box{height:300px}
+  .adj-list,.code{flex:none;max-height:300px}
+  .graph-card,.adj-card,.code-card{min-height:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>邻接表</h1>
+      <p>读边 → 头插邻居</p>
+    </div>
+
+    <div class="card">
+      <p class="title"><span class="bar"></span>播放控制</p>
+      <div class="nbox"><label for="nin">顶点 n =</label><input id="nin" type="number" min="3" max="6" value="5" /></div>
+      <button id="play" class="primary">播放</button>
+      <div class="btn-grid">
+        <button id="prev">上一步</button>
+        <button id="next">下一步</button>
+        <button id="jump">下一条边</button>
+        <button id="reset">重置</button>
+      </div>
+      <div class="speed">
+        <div class="sp-head"><span>播放速度</span><span>慢 → 快</span></div>
+        <input id="speed" type="range" min="1" max="5" value="2" />
+      </div>
+      <div class="progress"><i id="bar"></i></div>
+    </div>
+
+    <div class="card">
+      <p class="title"><span class="bar"></span>运行统计</p>
+      <div class="stats-v">
+        <div class="stat-row"><span>步骤</span><b id="stStep">0/0</b></div>
+        <div class="stat-row"><span>当前边</span><b id="stEdge">0/0</b></div>
+        <div class="stat-row"><span>插入节点</span><b id="stIns">0</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="title"><span class="bar"></span>快捷键</p>
+      <p class="hint">空格：播放 / 暂停<br />← →：上一步 / 下一步<br />「下一条边」：跳到下一条边</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="col">
+      <div class="card">
+        <p class="title"><span class="bar"></span>当前动作</p>
+        <div class="msg" id="msg" data-t="start"><span class="dot"></span><span id="msgText"></span></div>
+      </div>
+
+      <div class="card graph-card">
+        <p class="title"><span class="bar"></span>图（无向）</p>
+        <div class="graph-box"><svg id="graph"></svg></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card adj-card">
+        <p class="title"><span class="bar"></span>邻接表  vector&lt;int&gt; g[n]</p>
+        <div class="adj-list" id="adjList"></div>
+        <div class="legend">
+          <span><i style="background:#2b2450;border:1px solid #7c5ce0"></i>邻居节点</span>
+          <span><i style="background:#8b5cf6"></i>本步插入</span>
+          <span><i style="background:#fbbf24"></i>边起点</span>
+          <span><i style="background:#8b5cf6"></i>边终点</span>
+        </div>
+      </div>
+
+      <div class="card code-card">
+        <p class="title"><span class="bar"></span>代码执行位置（高亮为当前行）</p>
+        <div class="code" id="code"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const CODE = [
+'#include <bits/stdc++.h>',
+'using namespace std;',
+'const int N = 100005;',
+'vector<int> g[N];  // 邻接表',
+'',
+'int main()',
+'{',
+'    int n, m;',
+'    cin >> n >> m;',
+'    for (int i = 0; i < m; i++) {',
+'        int u, v;',
+'        cin >> u >> v;',
+'        g[u].push_back(v);  // u 的邻居加 v',
+'        g[v].push_back(u);  // v 的邻居加 u',
+'    }',
+'    return 0;',
+'}'
+];
+
+const $ = id => document.getElementById(id);
+let n = 5, trace = [], idx = 0, playing = false, timer = null;
+
+const EDGES = [
+  [1,2],[1,3],[1,4],
+  [2,3],[2,4],
+  [3,4],[3,5],
+  [4,5]
+];
+
+function buildTrace(n){
+  const ev = [];
+  const adj = Array.from({length:n+1},()=>[]);   // 实际邻接表内容
+  const snap = (type,msg,lines,extra={}) => {
+    ev.push(Object.assign({type,msg,lines,
+      adj: adj.map(a=>a.slice()),
+      insCount: adj.reduce((s,a)=>s+a.length,0)
+    }, extra));
+  };
+  snap('start', `准备就绪：${n} 个顶点，邻接表 g[1..${n}] 全部为空，开始读入 ${EDGES.length} 条边`, [7,8]);
+
+  EDGES.forEach(([u,v],ei)=>{
+    snap('edge', `第 ${ei+1} 条边：读入 u=${u}, v=${v}`, [11], {u,v,ei:ei+1});
+
+    adj[u].unshift(v);
+    snap('insert', `g[${u}].push_back(${v})：把 ${v} 头插到 ${u} 的链表最前面`, [12], {u,v,from:u,to:v,ei:ei+1});
+
+    adj[v].unshift(u);
+    snap('insert', `g[${v}].push_back(${u})：无向图，反向也插入 ${u}`, [13], {u:v,v:u,from:v,to:u,ei:ei+1});
+  });
+
+  snap('done', `全部 ${EDGES.length} 条边处理完毕，邻接表构建完成！`, [15]);
+  return ev;
+}
+
+(function initCode(){
+  const box = $('code');
+  CODE.forEach((text,k)=>{
+    const d=document.createElement('div'); d.className='cline'; d.dataset.line=k+1;
+    const ln=document.createElement('span'); ln.className='ln'; ln.textContent=k+1;
+    const c=document.createElement('code'); c.textContent=text;
+    d.append(ln,c); box.appendChild(d);
+  });
+})();
+
+const POS = {
+  1:[50,20],2:[95,42],3:[78,88],4:[22,88],5:[5,42],6:[50,58]
+};
+
+function render(){
+  const e = trace[idx];
+  $('msg').dataset.t = e.type;
+  $('msgText').textContent = `[${idx+1}/${trace.length}] ${e.msg}`;
+  $('bar').style.width = ((idx+1)/trace.length*100).toFixed(2)+'%';
+  $('stStep').textContent = `${idx+1}/${trace.length}`;
+  $('stEdge').textContent = `${e.ei||0}/${EDGES.length}`;
+  $('stIns').textContent = e.insCount;
+
+  drawGraph(e);
+  drawAdj(e);
+
+  const codeBox=$('code');
+  let active=null;
+  document.querySelectorAll('.cline').forEach(el=>{
+    const on=e.lines.includes(+el.dataset.line);
+    el.classList.toggle('active',on);
+    if(on && !active) active=el;
+  });
+  if(active) codeBox.scrollTop = active.offsetTop - codeBox.clientHeight/2 + active.offsetHeight/2;
+}
+
+function drawGraph(e){
+  const svg=$('graph');
+  svg.setAttribute('viewBox',`0 0 100 100`);
+  svg.innerHTML='';
+
+  // 从邻接表重建边（去重）
+  const seen=new Set();
+  for(let u=1;u<=n;u++){
+    for(const v of e.adj[u]){
+      const key=u<v?`${u}-${v}`:`${v}-${u}`;
+      if(seen.has(key)) continue;
+      seen.add(key);
+      const isHl = (e.type==='insert'||e.type==='edge') && e.u!==undefined &&
+                    ((e.u===u&&e.v===v)||(e.u===v&&e.v===u));
+      drawLine(svg,u,v,isHl);
+    }
+  }
+
+  for(let i=1;i<=n;i++){
+    const [px,py]=POS[i];
+    const g=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    g.setAttribute('cx',px); g.setAttribute('cy',py); g.setAttribute('r',7.5);
+    let cls='node';
+    if(e.type==='edge'&&e.u===i) cls='node from';
+    else if((e.type==='edge'||e.type==='insert')&&e.v===i) cls='node to';
+    else if(e.type==='insert'&&e.from===i) cls='node from';
+    g.setAttribute('class',cls);
+    svg.appendChild(g);
+
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',px); t.setAttribute('y',py+0.8);
+    t.setAttribute('class','nlabel'); t.setAttribute('text-anchor','middle');
+    t.setAttribute('font-size','5.5');
+    t.textContent=i; svg.appendChild(t);
+  }
+}
+
+function drawLine(svg,u,v,hl){
+  const [x1,y1]=POS[u], [x2,y2]=POS[v];
+  const mx=(x1+x2)/2, my=(y1+y2)/2;
+  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+  line.setAttribute('x1',x1); line.setAttribute('y1',y1);
+  line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+  line.setAttribute('class','edge'+(hl?' hl':''));
+  svg.appendChild(line);
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',mx); c.setAttribute('cy',my); c.setAttribute('r',1.1);
+  c.setAttribute('class','arrow'+(hl?' hl':''));
+  svg.appendChild(c);
+}
+
+function drawAdj(e){
+  const box=$('adjList'); box.innerHTML='';
+  for(let u=1;u<=n;u++){
+    const row=document.createElement('div'); row.className='arow';
+
+    const key=document.createElement('div'); key.className='akey';
+    if(e.type==='insert'&&e.from===u) key.classList.add('from');
+    else if(e.type==='edge'&&e.u===u) key.classList.add('from');
+    else if(e.type==='insert'&&e.to===u) key.classList.add('hl');
+    key.textContent=u;
+    row.appendChild(key);
+
+    const cells=document.createElement('div'); cells.className='acells';
+    if(e.adj[u].length===0){
+      const nullm=document.createElement('span'); nullm.className='null-mark'; nullm.textContent='∅';
+      cells.appendChild(nullm);
+    }else{
+      e.adj[u].forEach((v)=>{
+        const isNew = e.type==='insert' && e.from===u && e.to===v;
+        if(v!==e.adj[u][0]){
+          const ar=document.createElement('span'); ar.className='arrow-mini'; ar.textContent='→';
+          cells.appendChild(ar);
+        }
+        const cell=document.createElement('div'); cell.className='cell'+(isNew?' new':'');
+        cell.textContent=v; cells.appendChild(cell);
+      });
+    }
+    row.appendChild(cells);
+    box.appendChild(row);
+  }
+}
+
+function rebuild(){
+  pause();
+  n=Math.max(3,Math.min(6,parseInt($('nin').value)||5));
+  $('nin').value=n;
+  trace=buildTrace(n); idx=0; render();
+}
+function goto(i){ idx=Math.max(0,Math.min(trace.length-1,i)); render(); }
+function pause(){ playing=false; clearInterval(timer); timer=null; $('play').textContent='播放'; }
+function play(){
+  if(playing){ pause(); return; }
+  if(idx>=trace.length-1) idx=0;
+  playing=true; $('play').textContent='暂停';
+  const delay=[0,900,480,250,110,45][+$('speed').value];
+  timer=setInterval(()=>{
+    if(idx>=trace.length-1){ pause(); return; }
+    idx++; render();
+  },delay);
+}
+
+$('play').onclick=play;
+$('prev').onclick=()=>{ pause(); goto(idx-1); };
+$('next').onclick=()=>{ pause(); goto(idx+1); };
+$('reset').onclick=()=>{ pause(); goto(0); };
+$('jump').onclick=()=>{
+  pause();
+  for(let k=idx+1;k<trace.length;k++){ if(trace[k].type==='edge'){ goto(k); return; } }
+  goto(trace.length-1);
+};
+$('nin').onchange=rebuild;
+document.addEventListener('keydown',ev=>{
+  if(ev.target.tagName==='INPUT') return;
+  if(ev.code==='Space'){ ev.preventDefault(); play(); }
+  else if(ev.code==='ArrowRight'){ pause(); goto(idx+1); }
+  else if(ev.code==='ArrowLeft'){ pause(); goto(idx-1); }
+});
+
+rebuild();
+</script>
+</body>
+</html>
