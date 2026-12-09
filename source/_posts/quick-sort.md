@@ -5,6 +5,9 @@ tags:
   - 算法
   - 学习
   - 排序
+post_demos:
+  - path: demos/quick_sort.html
+    title: 快速排序动画演示
 ---
 
 # 大致思路
@@ -150,7 +153,3 @@ void quick_sort(int q[], int l, int r)
 3.  递归区间围绕分界下标 `j` 划分：`[l, j]` 和 `[j+1, r]`；
 4.  do-while 版靠「先动一步」防卡死，无需 swap；while 版靠 `q[l]` 哨兵，必须 swap；
 5.  基准值建议取中点，或随机/三数取中（选完换到 `q[l]`）。
-
-# 附赠WorkBuddy生成的动画演示，方便更形象的理解
-
-<span data-no-swup>{% url_for "快速排序逐步动画演示" /demos/quick-sort.html %}</span>
