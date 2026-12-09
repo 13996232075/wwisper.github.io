@@ -5,6 +5,9 @@ tags:
   - 算法
   - 排序
   - 学习
+post_demos:
+  - path: demos/merge-sort.html
+    title: 归并排序动画
 ---
 
 # 大致思路
@@ -64,8 +67,3 @@ int main()
     return 0;
 }
 ```
-
-# 同样动画附上~
-
-<span data-no-swup>{% url_for "查看归并排序动画" /demos/merge-sort.html %}</span>
-
