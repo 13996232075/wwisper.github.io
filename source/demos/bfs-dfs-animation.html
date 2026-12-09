@@ -1,0 +1,693 @@
+---
+layout: false
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>搜索模板题 · BFS & DFS 动画演示</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --ink:#1e293b; --muted:#64748b; --line:#e2e8f0;
+  --blue:#2563eb; --blue-soft:#dbeafe; --amber:#d97706; --amber-soft:#fef3c7;
+  --green:#059669; --green-soft:#d1fae5; --purple:#7c3aed; --shadow:0 6px 22px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{height:100vh;display:grid;grid-template-columns:216px minmax(0,1fr);gap:14px;padding:14px;overflow:hidden}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:12px 13px}
+.title{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 9px;display:flex;align-items:center;gap:7px}
+.title .bar{width:3px;height:13px;background:var(--blue);border-radius:2px}
+
+/* ===== 左侧栏 ===== */
+.sidebar{min-height:0;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.brand{padding:5px 6px}
+.brand h1{margin:0 0 3px;font-size:19px;letter-spacing:.3px}
+.brand p{margin:0;font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;padding:8px 6px;border:1px solid var(--line);background:#fff;color:var(--muted);
+  border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.nbox{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-bottom:9px;flex-wrap:wrap}
+.nbox label{flex:none}
+.nbox input{width:44px;padding:5px 4px;border:1px solid var(--line);border-radius:8px;font-size:13px;text-align:center;color:var(--ink)}
+button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;
+  padding:8px 10px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+button:hover{border-color:#bfdbfe;background:#f8fbff}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff;width:100%;padding:10px}
+button.primary:hover{background:#1d4ed8}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.speed{display:block;font-size:11px;color:var(--muted);margin-top:12px}
+.speed .sp-head{display:flex;justify-content:space-between;margin-bottom:4px}
+.speed input{width:100%;accent-color:var(--blue)}
+.progress{height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;background:var(--blue);width:0%;transition:width .12s}
+.stats-v{display:flex;flex-direction:column;gap:6px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;
+  border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11px;color:var(--muted)}
+.stat-row b{font-size:14px;color:var(--blue);font-family:ui-monospace,Consolas,monospace}
+.hint{font-size:11px;line-height:1.8;color:var(--muted);margin:0}
+
+/* ===== 主区域 ===== */
+.main{min-height:0}
+.panel{display:none}
+.panel.on{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px;min-height:0;height:100%}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+
+/* 当前动作 */
+.msg{display:flex;align-items:center;gap:9px;min-height:40px;font-size:13px;font-weight:600;line-height:1.5}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--blue)}
+.msg[data-t="pop"] .dot{background:var(--blue)}
+.msg[data-t="push"] .dot{background:var(--green)}
+.msg[data-t="start"] .dot{background:var(--blue)}
+.msg[data-t="done"] .dot{background:var(--green)}
+.msg[data-t="choose"] .dot{background:var(--amber)}
+.msg[data-t="call"] .dot{background:var(--blue)}
+.msg[data-t="undo"] .dot{background:var(--purple)}
+.msg[data-t="output"] .dot{background:var(--green)}
+.msg[data-t="skip"] .dot,.msg[data-t="return"] .dot{background:#94a3b8}
+
+/* BFS 棋盘 */
+.board-wrap{display:flex;gap:18px;align-items:flex-start}
+.board{display:grid;gap:5px;flex:none}
+.cell{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:ui-monospace,Consolas,monospace;border:1.5px solid var(--line);background:#f8fafc;transition:.18s}
+.cell .cd{font-size:15px;font-weight:700;color:#475569;line-height:1.1}
+.cell .cn{font-size:8.5px;color:#94a3b8;line-height:1}
+.cell.src{background:var(--blue-soft);border-color:#93c5fd}
+.cell.src .cd{color:#1d4ed8}
+.cell.vis{background:#e0f2fe;border-color:#7dd3fc}
+.cell.cur{background:var(--amber-soft);border-color:var(--amber);box-shadow:0 0 0 3px rgba(217,119,6,.15)}
+.cell.cur .cd{color:#92400e}
+.cell.arr{background:#fef3c7;border-color:#fbbf24}
+.cell.arr .cd{color:#b45309}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:10.5px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+/* 队列 */
+.queue-card{min-height:0}
+.queue{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:4px 2px}
+.qslot{min-width:54px;height:54px;border-radius:8px;border:1.5px solid var(--line);background:#f8fafc;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:ui-monospace,Consolas,monospace;transition:.18s}
+.qslot .qp{font-size:9.5px;color:#94a3b8}
+.qslot .qd{font-size:15px;font-weight:700;color:#475569}
+.qslot.front{border-color:var(--green);background:var(--green-soft)}
+.qslot.front .qd{color:var(--green)}
+.qslot.in{background:var(--blue-soft);border-color:#93c5fd}
+.qslot.in .qd{color:#1d4ed8}
+.q-arrow{color:#94a3b8;font-size:14px;flex:none}
+.q-empty{padding:10px;color:#94a3b8;font-size:12px}
+
+/* DFS 数字池 + path */
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.num{width:50px;height:50px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:21px;font-weight:700;border:1.5px solid var(--line);background:#f8fafc;color:#475569;transition:.18s}
+.num.used{background:var(--blue-soft);border-color:#93c5fd;color:#1d4ed8}
+.num.focus{background:var(--amber-soft);border-color:var(--amber);color:#92400e;transform:translateY(-3px);
+  box-shadow:0 6px 14px rgba(217,119,6,.22)}
+.num.skip{background:#f1f5f9;border-color:#cbd5e1;color:#94a3b8;opacity:.7}
+.num.undo{background:#ede9fe;border-color:#a78bfa;color:#5b21b6}
+.pathrow{display:flex;flex-wrap:wrap;gap:8px}
+.slot{width:62px;height:59px;border:1.5px dashed #cbd5e1;border-radius:10px;background:#fafbfc;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:.18s}
+.slot .idx{font-size:9.5px;color:#94a3b8;font-family:ui-monospace,Consolas,monospace}
+.slot .val{font-size:21px;font-weight:700;color:#cbd5e1;font-family:ui-monospace,Consolas,monospace}
+.slot.filled{border-style:solid;border-color:#fbbf24;background:var(--amber-soft)}
+.slot.filled .val{color:#92400e}
+.slot.current{border-style:solid;border-color:var(--blue);background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.slot.current .val{color:var(--blue)}
+
+/* 调用栈 */
+.stack-card{flex:1;min-height:110px;display:flex;flex-direction:column}
+.stack{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow:auto}
+.frame{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;
+  background:#f8fafc;border:1px solid var(--line);font-size:12px;font-family:ui-monospace,Consolas,monospace}
+.frame.top{background:#eff6ff;border-color:#93c5fd;box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+.frame .fn{font-weight:700;color:var(--blue)}
+.frame .ip{color:var(--muted)}
+.frame.top .ip{color:#1d4ed8;font-weight:700}
+.stack-tip{font-size:10.5px;color:#94a3b8;margin:8px 0 0}
+
+/* 输出 */
+.out-card{flex:1;min-height:140px;display:flex;flex-direction:column}
+.out-list{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:9px;background:#fafbfc}
+.out-row{display:flex;align-items:center;gap:12px;padding:5px 10px;border-bottom:1px solid #eef2f7;
+  font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.out-row:last-child{border-bottom:0}
+.out-row.new{background:var(--green-soft)}
+.out-idx{min-width:34px;color:#94a3b8;font-size:10.5px;text-align:right}
+.out-val{color:#065f46;font-weight:700;letter-spacing:1px}
+.out-row.new .out-val{color:var(--green)}
+.empty{padding:18px;text-align:center;color:#94a3b8;font-size:12px}
+
+/* 代码 */
+.code-card{flex:1.25;min-height:170px;display:flex;flex-direction:column}
+.code{position:relative;flex:1;min-height:0;overflow:auto;border-radius:9px;background:#fbfcfe;
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace;font-size:12px;line-height:1.6}
+.cline{display:flex;padding:0 10px;white-space:pre;border-left:3px solid transparent}
+.cline .ln{width:22px;flex:none;color:#b6c2d1;user-select:none;text-align:right;margin-right:12px}
+.cline code{color:#334155}
+.cline.active{background:#fff7ed;border-left-color:var(--amber)}
+.cline.active code{color:#9a3412;font-weight:700}
+.cline.active .ln{color:#c2410c}
+
+@media(max-width:1100px),(max-height:660px){
+  body{overflow:auto}
+  .wrap{height:auto;min-height:100vh;grid-template-columns:1fr}
+  .sidebar{overflow:visible;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .panel.on{grid-template-columns:1fr;height:auto}
+  .col{min-height:auto}
+  .stack,.out-list,.code{flex:none;max-height:300px}
+  .stack-card,.out-card,.code-card{min-height:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>搜索模板题</h1>
+      <p id="brandSub">BFS 队列层序 · DFS 递归回溯</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button id="tab-bfs" class="on">BFS 马的遍历</button>
+        <button id="tab-dfs">DFS 全排列</button>
+      </div>
+      <p class="title" style="margin-top:10px"><span class="bar"></span>参数（可自行输入）</p>
+      <div class="nbox" id="param-bfs">
+        <label>行 n</label><input id="bfs-n" type="number" min="2" max="9" value="5" />
+        <label>列 m</label><input id="bfs-m" type="number" min="2" max="9" value="5" />
+        <label>起点</label><input id="bfs-sx" type="number" min="1" value="3" /><input id="bfs-sy" type="number" min="1" value="3" />
+      </div>
+      <div class="nbox" id="param-dfs" style="display:none">
+        <label>n =</label><input id="dfs-n" type="number" min="1" max="6" value="4" />
+      </div>
+      <button id="play" class="primary">播放</button>
+      <div class="btn-grid">
+        <button id="prev">上一步</button>
+        <button id="next">下一步</button>
+        <button id="jump">下一结果</button>
+        <button id="reset">重置</button>
+      </div>
+      <div class="speed">
+        <div class="sp-head"><span>播放速度</span><span>慢 → 快</span></div>
+        <input id="speed" type="range" min="1" max="5" value="2" />
+      </div>
+      <div class="progress"><i id="bar"></i></div>
+    </div>
+
+    <div class="card">
+      <p class="title"><span class="bar"></span>运行统计</p>
+      <div class="stats-v">
+        <div class="stat-row"><span>步骤</span><b id="stStep">0/0</b></div>
+        <div class="stat-row"><span>已输出</span><b id="stOut">0</b></div>
+        <div class="stat-row"><span>总数</span><b id="stTotal">0</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="title"><span class="bar"></span>快捷键</p>
+      <p class="hint">空格：播放 / 暂停<br />← →：上一步 / 下一步<br />「下一结果」：跳到下一个结果</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- ============ BFS 面板 ============ -->
+    <div class="panel on" id="panel-bfs">
+      <div class="col">
+        <div class="card">
+          <p class="title"><span class="bar"></span>当前动作</p>
+          <div class="msg" id="msg-bfs" data-t="start"><span class="dot"></span><span id="msgText-bfs"></span></div>
+        </div>
+        <div class="card">
+          <p class="title"><span class="bar"></span>棋盘 dist[][]（最短步数）</p>
+          <div class="board-wrap">
+            <div class="board" id="board"></div>
+          </div>
+          <div class="legend">
+            <span><i style="background:#f8fafc;border:1px solid #cbd5e1"></i>未访问(-1)</span>
+            <span><i style="background:#e0f2fe"></i>已访问</span>
+            <span><i style="background:#fef3c7"></i>本步弹出</span>
+            <span><i style="background:#fef3c7;border:1px solid #fbbf24"></i>新入队</span>
+            <span><i style="background:#dbeafe"></i>起点</span>
+          </div>
+        </div>
+        <div class="card queue-card">
+          <p class="title"><span class="bar"></span>队列 queue（队首在左）</p>
+          <div class="queue" id="queue"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card out-card">
+          <p class="title"><span class="bar"></span>距离矩阵（逐行输出）</p>
+          <div class="out-list" id="outList-bfs"><div class="empty">等待搜索…</div></div>
+        </div>
+        <div class="card code-card">
+          <p class="title"><span class="bar"></span>代码执行位置（高亮为当前行）</p>
+          <div class="code" id="code-bfs"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ DFS 面板 ============ -->
+    <div class="panel" id="panel-dfs">
+      <div class="col">
+        <div class="card">
+          <p class="title"><span class="bar"></span>当前动作</p>
+          <div class="msg" id="msg-dfs" data-t="start"><span class="dot"></span><span id="msgText-dfs"></span></div>
+        </div>
+        <div class="card">
+          <p class="title"><span class="bar"></span>数字池（st[i]：是否被使用）</p>
+          <div class="pool" id="pool"></div>
+          <div class="legend">
+            <span><i style="background:#f8fafc;border:1px solid #cbd5e1"></i>未使用</span>
+            <span><i style="background:#dbeafe"></i>已使用</span>
+            <span><i style="background:#fef3c7"></i>本步选中</span>
+            <span><i style="background:#ede9fe"></i>本步回溯</span>
+          </div>
+        </div>
+        <div class="card">
+          <p class="title"><span class="bar"></span>当前路径 path[]（深度 u = <span id="depth">0</span>）</p>
+          <div class="pathrow" id="pathrow"></div>
+        </div>
+        <div class="card stack-card">
+          <p class="title"><span class="bar"></span>递归调用栈（栈顶在上）</p>
+          <div class="stack" id="stack"></div>
+          <p class="stack-tip">每一层 dfs(u) 都尝试 i = 1…n，跳过已使用的数字。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card out-card">
+          <p class="title"><span class="bar"></span>输出的全排列</p>
+          <div class="out-list" id="outList-dfs"><div class="empty">等待第一个排列…</div></div>
+        </div>
+        <div class="card code-card">
+          <p class="title"><span class="bar"></span>代码执行位置（高亮为当前行）</p>
+          <div class="code" id="code-dfs"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ================= 代码 ================= */
+const CODE_BFS = [
+'#include <bits/stdc++.h>',
+'using namespace std;',
+'int n, m, sx, sy;',
+'int dist[405][405];',
+'bool vis[405][405];',
+'int dx[8] = {-2,-2,-1,-1, 1, 1, 2, 2};',
+'int dy[8] = {-1, 1,-2, 2,-2, 2,-1, 1};',
+'void bfs() {',
+'    memset(dist, -1, sizeof(dist));',
+'    queue<pair<int,int>> q;',
+'    q.push({sx, sy});',
+'    dist[sx][sy] = 0; vis[sx][sy] = true;',
+'    while (!q.empty()) {',
+'        auto [x, y] = q.front(); q.pop();',
+'        for (int i = 0; i < 8; i++) {',
+'            int nx = x + dx[i], ny = y + dy[i];',
+'            if (nx < 1 || nx > n || ny < 1 || ny > m) continue;',
+'            if (vis[nx][ny]) continue;',
+'            vis[nx][ny] = true;',
+'            dist[nx][ny] = dist[x][y] + 1;',
+'            q.push({nx, ny});',
+'        }',
+'    }',
+'}',
+'int main() {',
+'    cin >> n >> m >> sx >> sy;',
+'    bfs();',
+'    for (int i = 1; i <= n; i++) {',
+'        for (int j = 1; j <= m; j++) printf("%-5d", dist[i][j]);',
+'        printf("\\n");',
+'    }',
+'    return 0;',
+'}'
+];
+const CODE_DFS = [
+'#include <bits/stdc++.h>',
+'using namespace std;',
+'int n;',
+'int path[100];   // 路径',
+'bool st[100];    // 是否已使用',
+'void dfs(int u) {',
+'    if (u == n) {',
+'        for (int i = 0; i < n; i++) cout << path[i] << " ";',
+'        cout << endl;',
+'        return;',
+'    }',
+'    for (int i = 1; i <= n; i++) {',
+'        if (!st[i]) {',
+'            path[u] = i;',
+'            st[i] = true;',
+'            dfs(u + 1);',
+'            st[i] = false;   // 恢复原状',
+'        }',
+'    }',
+'}',
+'int main() {',
+'    cin >> n;',
+'    dfs(0);',
+'    return 0;',
+'}'
+];
+
+function initCode(boxId, lines){
+  const box = $(boxId); box.innerHTML='';
+  lines.forEach((text,k)=>{
+    const d=document.createElement('div'); d.className='cline'; d.dataset.line=k+1;
+    const ln=document.createElement('span'); ln.className='ln'; ln.textContent=k+1;
+    const c=document.createElement('code'); c.textContent=text;
+    d.append(ln,c); box.appendChild(d);
+  });
+}
+initCode('code-bfs', CODE_BFS);
+initCode('code-dfs', CODE_DFS);
+
+/* ================= BFS 轨迹 ================= */
+const DX = [-2,-2,-1,-1, 1, 1, 2, 2];
+const DY = [-1, 1,-2, 2,-2, 2,-1, 1];
+
+function buildBfsTrace(n, m, sx, sy){
+  const ev=[], dist=Array.from({length:n+1},()=>Array(m+1).fill(-1)),
+        vis=Array.from({length:n+1},()=>Array(m+1).fill(false));
+  const q=[];
+  const snap=(type,msg,lines,extra={})=>{
+    ev.push(Object.assign({type,msg,lines,
+      dist:dist.map(r=>r.slice()),
+      q:q.map(p=>({x:p.x,y:p.y,d:p.d})),
+      queueFront: q.length? {x:q[0].x,y:q[0].y} : null,
+      outCount: extra.outCount!=null?extra.outCount:ev.filter(e=>e.type==='row').length
+    },extra));
+  };
+  const outSnap=(idx)=>{ return ev.filter(e=>e.type==='row').length + (idx||0); };
+
+  snap('start',`初始化：dist 全置 -1，把起点 (${sx},${sy}) 入队，dist[${sx}][${sy}]=0`, [9,10,11,12]);
+
+  vis[sx][sy]=true; dist[sx][sy]=0; q.push({x:sx,y:sy,d:0});
+  snap('push',`起点 (${sx},${sy}) 入队，标记已访问`, [11,12]);
+
+  while(q.length){
+    const cur=q.shift();
+    snap('pop',`弹出队首 (${cur.x},${cur.y})，dist=${cur.d}，开始尝试 8 个方向`, [13,14], {cur:{x:cur.x,y:cur.y}});
+    const newly=[];
+    for(let i=0;i<8;i++){
+      const nx=cur.x+DX[i], ny=cur.y+DY[i];
+      snap('probe',`方向 ${i+1}：(${nx},${ny})`, [15,16], {cur:{x:cur.x,y:cur.y}, probe:{x:nx,y:ny}});
+      if(nx<1||nx>n||ny<1||ny>m){
+        snap('reject',`(${nx},${ny}) 越界，跳过`, [17]);
+        continue;
+      }
+      if(vis[nx][ny]){
+        snap('reject',`(${nx},${ny}) 已访问，跳过`, [18]);
+        continue;
+      }
+      vis[nx][ny]=true; dist[nx][ny]=cur.d+1;
+      q.push({x:nx,y:ny,d:cur.d+1});
+      newly.push({x:nx,y:ny});
+      snap('push',`(${nx},${ny}) 未访问 → dist=${cur.d+1}，入队`, [19,20,21], {cur:{x:cur.x,y:cur.y}, added:{x:nx,y:ny}});
+    }
+  }
+
+  snap('rows',`队列清空，搜索结束，开始逐行输出 dist 矩阵`, [27,28]);
+  for(let i=1;i<=n;i++){
+    snap('row',`输出第 ${i} 行`, [29], {row:i});
+  }
+  snap('done',`输出完成！`, [31]);
+  return ev;
+}
+
+/* ================= DFS 轨迹 ================= */
+function buildDfsTrace(n){
+  const ev=[], path=Array(n).fill(0), st=Array(n+1).fill(false), stack=[], outputs=[];
+  const snap=(type,msg,lines,extra={})=>{
+    ev.push(Object.assign({type,msg,lines,
+      u: stack.length?stack[stack.length-1].u:0,
+      path:path.slice(), st:st.slice(),
+      stack:stack.map(f=>({u:f.u,i:f.i})),
+      outputs:outputs.slice(), outCount:outputs.length
+    },extra));
+  };
+  snap('start',`调用 dfs(0)，n = ${n}，从第 1 个数字开始尝试`, [22,23]);
+  function dfs(u){
+    stack.push({u,i:0});
+    if(u===n){
+      outputs.push(path.slice());
+      snap('output',`u == n，走到尽头！输出排列：${path.join(' ')}`, [7,8], {});
+      snap('return',`dfs(${u}) 执行 return，回到上一层`, [10]);
+      stack.pop(); return;
+    }
+    for(let i=1;i<=n;i++){
+      stack[stack.length-1].i=i;
+      if(!st[i]){
+        path[u]=i; st[i]=true;
+        snap('choose',`dfs(${u})：i=${i} 未使用 → path[${u}]=${i}，令 st[${i}]=true`, [14,15], {i});
+        snap('call',`继续向下递归：调用 dfs(${u+1})`, [16], {i});
+        dfs(u+1);
+        st[i]=false;
+        snap('undo',`回溯：恢复 st[${i}]=false，换下一个 i 继续尝试`, [17], {i});
+      }else{
+        snap('skip',`i=${i} 已经用过（st[${i}]=true），跳过`, [13], {i});
+      }
+    }
+    snap('return',`dfs(${u}) 的 for 循环结束，返回上一层`, [19]);
+    stack.pop();
+  }
+  dfs(0);
+  snap('done',`搜索完成！共得到 ${outputs.length} 个排列`, [24]);
+  return ev;
+}
+
+/* ================= 状态 ================= */
+let mode='bfs', trace=[], idx=0, playing=false, timer=null, lastOutCount=-1;
+let bfsParams={n:5,m:5,sx:3,sy:3}, dfsN=4;
+
+function factorial(k){ let r=1; for(let i=2;i<=k;i++) r*=i; return r; }
+
+/* ================= 渲染 ================= */
+function setActiveCode(boxId, lines){
+  document.querySelectorAll('.code .cline').forEach(el=>el.classList.remove('active'));
+  const box=$(boxId);
+  let active=null;
+  box.querySelectorAll('.cline').forEach(el=>{
+    const on=lines.includes(+el.dataset.line);
+    el.classList.toggle('active',on);
+    if(on && !active) active=el;
+  });
+  if(active) box.scrollTop = active.offsetTop - box.clientHeight/2 + active.offsetHeight/2;
+}
+
+function renderBfs(e){
+  const box=$('msg-bfs'); box.dataset.t=e.type;
+  $('msgText-bfs').textContent=`[${idx+1}/${trace.length}] ${e.msg}`;
+
+  // 棋盘
+  const board=$('board');
+  const n=bfsParams.n, m=bfsParams.m;
+  board.style.gridTemplateColumns=`repeat(${m}, ${m>=7?30:38}px)`;
+  board.innerHTML='';
+  for(let i=1;i<=n;i++){
+    for(let j=1;j<=m;j++){
+      const d=document.createElement('div'); d.className='cell';
+      const cd=document.createElement('span'); cd.className='cd';
+      cd.textContent = e.dist[i][j]===-1?'-1':String(e.dist[i][j]);
+      const cn=document.createElement('span'); cn.className='cn'; cn.textContent=`${i},${j}`;
+      d.append(cd,cn);
+      if(i===bfsParams.sx&&j===bfsParams.sy) d.classList.add('src');
+      if(e.dist[i][j]!==-1 && !(i===bfsParams.sx&&j===bfsParams.sy)) d.classList.add('vis');
+      if(e.cur && e.cur.x===i&&e.cur.y===j) d.classList.add('cur');
+      if(e.added && e.added.x===i&&e.added.y===j) d.classList.add('arr');
+      board.appendChild(d);
+    }
+  }
+
+  // 队列
+  const qu=$('queue'); qu.innerHTML='';
+  if(!e.q.length){ qu.innerHTML='<div class="q-empty">（队列为空）</div>'; }
+  else{
+    e.q.forEach((p,ti)=>{
+      const d=document.createElement('div'); d.className='qslot';
+      if(ti===0) d.classList.add('front');
+      if(e.added && e.added.x===p.x&&e.added.y===p.y) d.classList.add('in');
+      const qp=document.createElement('span'); qp.className='qp'; qp.textContent=`(${p.x},${p.y})`;
+      const qd=document.createElement('span'); qd.className='qd'; qd.textContent=`d${p.d}`;
+      d.append(qp,qd); qu.appendChild(d);
+    });
+  }
+
+  // 输出（只在行数变化时重绘）
+  const done=(e.type==='rows'||e.type==='row'||e.type==='done');
+  const outRows = done ? (e.type==='done'? n : e.row||0) : 0;
+  if(outRows!==lastOutCount){
+    const list=$('outList-bfs');
+    if(outRows===0){ list.innerHTML='<div class="empty">等待搜索…</div>'; }
+    else{
+      let html='';
+      for(let i=1;i<=outRows;i++){
+        const row=[];
+        for(let j=1;j<=m;j++) row.push(e.dist[i][j]===-1?'-1':String(e.dist[i][j]));
+        const isNew = (i===outRows && e.type==='row');
+        html+=`<div class="out-row${isNew?' new':''}"><span class="out-idx">行${i}</span><span class="out-val">${row.join(' ')}</span></div>`;
+      }
+      list.innerHTML=html; list.scrollTop=list.scrollHeight;
+    }
+    lastOutCount=outRows;
+  }
+
+  setActiveCode('code-bfs', e.lines);
+}
+
+function renderDfs(e){
+  const box=$('msg-dfs'); box.dataset.t=e.type;
+  $('msgText-dfs').textContent=`[${idx+1}/${trace.length}] ${e.msg}`;
+  $('depth').textContent=e.u;
+
+  // 数字池
+  const pool=$('pool'); pool.innerHTML='';
+  for(let i=1;i<=dfsN;i++){
+    const d=document.createElement('div'); d.className='num'; d.textContent=i;
+    if(e.st[i]) d.classList.add('used');
+    if(e.i===i){
+      if(e.type==='choose'||e.type==='call') d.classList.add('focus');
+      else if(e.type==='skip') d.classList.add('skip');
+      else if(e.type==='undo') d.classList.add('undo');
+    }
+    pool.appendChild(d);
+  }
+
+  // 路径
+  const pr=$('pathrow'); pr.innerHTML='';
+  for(let j=0;j<dfsN;j++){
+    const d=document.createElement('div'); d.className='slot';
+    const a=document.createElement('span'); a.className='idx'; a.textContent=`path[${j}]`;
+    const b=document.createElement('span'); b.className='val'; b.textContent=e.path[j]||'—';
+    d.append(a,b);
+    if(e.path[j]) d.classList.add('filled');
+    if(j===e.u && e.type!=='done' && e.type!=='output' && e.type!=='return') d.classList.add('current');
+    pr.appendChild(d);
+  }
+
+  // 调用栈
+  const sk=$('stack'); sk.innerHTML='';
+  for(let k=e.stack.length-1;k>=0;k--){
+    const f=e.stack[k];
+    const d=document.createElement('div'); d.className='frame'+(k===e.stack.length-1?' top':'');
+    const a=document.createElement('span'); a.className='fn'; a.textContent=`dfs(${f.u})`;
+    const b=document.createElement('span'); b.className='ip'; b.textContent=f.i?`尝试 i = ${f.i}`:'准备循环';
+    d.append(a,b); sk.appendChild(d);
+  }
+  if(!e.stack.length){ const d=document.createElement('div'); d.className='empty'; d.textContent='（栈为空）'; sk.appendChild(d); }
+
+  // 输出
+  if(e.outCount!==lastOutCount){
+    const list=$('outList-dfs');
+    if(e.outCount===0){ list.innerHTML='<div class="empty">等待第一个排列…</div>'; }
+    else{
+      const start=Math.max(0,e.outCount-150);
+      let html='';
+      for(let k=start;k<e.outCount;k++){
+        html+=`<div class="out-row${k===e.outCount-1?' new':''}"><span class="out-idx">${k+1}</span><span class="out-val">${e.outputs[k].join(' ')}</span></div>`;
+      }
+      if(start>0) html=`<div class="empty">仅显示最近 ${e.outCount-start} 项（共 ${e.outCount} 项）</div>`+html;
+      list.innerHTML=html; list.scrollTop=list.scrollHeight;
+    }
+    lastOutCount=e.outCount;
+  }
+
+  setActiveCode('code-dfs', e.lines);
+}
+
+function render(){
+  $('bar').style.width=((idx+1)/trace.length*100).toFixed(2)+'%';
+  $('stStep').textContent=`${idx+1}/${trace.length}`;
+  if(mode==='bfs'){
+    const e=trace[idx];
+    renderBfs(e);
+    const done=(e.type==='done');
+    $('stOut').textContent = done? bfsParams.n : '—';
+    $('stTotal').textContent = bfsParams.n+' 行';
+  }else{
+    const e=trace[idx];
+    renderDfs(e);
+    $('stOut').textContent=e.outCount;
+    $('stTotal').textContent='n!='+factorial(dfsN);
+  }
+}
+
+/* ================= 控制 ================= */
+function rebuild(){
+  pause();
+  if(mode==='bfs'){
+    const p=bfsParams;
+    p.n=Math.max(2,Math.min(9,parseInt($('bfs-n').value)||5));
+    p.m=Math.max(2,Math.min(9,parseInt($('bfs-m').value)||5));
+    p.sx=Math.max(1,Math.min(p.n,parseInt($('bfs-sx').value)||1));
+    p.sy=Math.max(1,Math.min(p.m,parseInt($('bfs-sy').value)||1));
+    $('bfs-n').value=p.n; $('bfs-m').value=p.m; $('bfs-sx').value=p.sx; $('bfs-sy').value=p.sy;
+    trace=buildBfsTrace(p.n,p.m,p.sx,p.sy);
+  }else{
+    dfsN=Math.max(1,Math.min(6,parseInt($('dfs-n').value)||4));
+    $('dfs-n').value=dfsN;
+    trace=buildDfsTrace(dfsN);
+  }
+  idx=0; lastOutCount=-1; render();
+}
+function goto(i){ idx=Math.max(0,Math.min(trace.length-1,i)); lastOutCount=-1; render(); }
+function pause(){ playing=false; clearInterval(timer); timer=null; $('play').textContent='播放'; }
+function play(){
+  if(playing){ pause(); return; }
+  if(idx>=trace.length-1) idx=0;
+  playing=true; $('play').textContent='暂停';
+  const delay=[0,900,480,250,110,45][+$('speed').value];
+  timer=setInterval(()=>{ if(idx>=trace.length-1){ pause(); return; } idx++; render(); },delay);
+}
+
+/* ================= 事件 ================= */
+$('play').onclick=play;
+$('prev').onclick=()=>{ pause(); goto(idx-1); };
+$('next').onclick=()=>{ pause(); goto(idx+1); };
+$('reset').onclick=()=>{ pause(); goto(0); };
+$('jump').onclick=()=>{
+  pause();
+  const targetType = mode==='bfs' ? 'row' : 'output';
+  for(let k=idx+1;k<trace.length;k++){ if(trace[k].type===targetType){ goto(k); return; } }
+  goto(trace.length-1);
+};
+
+function switchMode(next){
+  mode=next;
+  $('tab-bfs').classList.toggle('on',next==='bfs');
+  $('tab-dfs').classList.toggle('on',next==='dfs');
+  $('panel-bfs').classList.toggle('on',next==='bfs');
+  $('panel-dfs').classList.toggle('on',next==='dfs');
+  $('param-bfs').style.display = next==='bfs'?'flex':'none';
+  $('param-dfs').style.display = next==='dfs'?'flex':'none';
+  $('brandSub').textContent = next==='bfs'?'BFS 队列层序 · 最短路':'DFS 递归回溯 · 枚举';
+  rebuild();
+}
+$('tab-bfs').onclick=()=>switchMode('bfs');
+$('tab-dfs').onclick=()=>switchMode('dfs');
+
+['bfs-n','bfs-m','bfs-sx','bfs-sy','dfs-n'].forEach(id=>{ $(id).onchange=rebuild; });
+
+document.addEventListener('keydown',ev=>{
+  if(ev.target.tagName==='INPUT') return;
+  if(ev.code==='Space'){ ev.preventDefault(); play(); }
+  else if(ev.code==='ArrowRight'){ pause(); goto(idx+1); }
+  else if(ev.code==='ArrowLeft'){ pause(); goto(idx-1); }
+});
+
+rebuild();
+</script>
+</body>
+</html>

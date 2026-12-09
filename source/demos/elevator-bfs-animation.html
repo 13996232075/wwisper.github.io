@@ -1,0 +1,438 @@
+---
+layout: false
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>奇怪的电梯 BFS · 动画演示</title>
+<style>
+:root{
+  --bg:#0d0f17; --panel:#151827; --panel2:#1b1f31; --ink:#e7e9f2; --muted:#8b91a8;
+  --line:#2a2f45; --purple:#8b5cf6; --purple-bright:#a78bfa; --purple-soft:#2b2450;
+  --purple-border:#7c5ce0; --green:#34d399; --green-soft:#123526; --amber:#fbbf24;
+  --amber-soft:#3a2f16; --red:#f87171;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;padding:14px;overflow:hidden}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 13px}
+.title{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 9px;display:flex;align-items:center;gap:7px}
+.title .bar{width:3px;height:13px;background:var(--purple);border-radius:2px}
+
+.sidebar{min-height:0;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.brand{padding:5px 6px}
+.brand h1{margin:0 0 3px;font-size:19px;letter-spacing:.3px}
+.brand p{margin:0;font-size:11px;color:var(--muted)}
+.nbox{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-bottom:9px}
+.nbox input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;text-align:center;
+  color:var(--ink);background:var(--panel2)}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;
+  padding:8px 10px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--purple-border);background:#242942}
+button.primary{background:var(--purple);border-color:var(--purple);color:#fff;width:100%;padding:10px}
+button.primary:hover{background:#7c3aed}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.speed{display:block;font-size:11px;color:var(--muted);margin-top:12px}
+.speed .sp-head{display:flex;justify-content:space-between;margin-bottom:4px}
+.speed input{width:100%;accent-color:var(--purple)}
+.progress{height:6px;background:#262b40;border-radius:99px;overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;background:var(--purple);width:0%;transition:width .12s}
+.stats-v{display:flex;flex-direction:column;gap:6px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);
+  border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11px;color:var(--muted)}
+.stat-row b{font-size:14px;color:var(--purple-bright);font-family:var(--mono)}
+.hint{font-size:11px;line-height:1.8;color:var(--muted);margin:0}
+
+.main{min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+
+.msg{display:flex;align-items:center;gap:9px;min-height:40px;font-size:13px;font-weight:600;line-height:1.5}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--purple)}
+.msg[data-t="pop"] .dot{background:var(--purple-bright)}
+.msg[data-t="up"] .dot,.msg[data-t="down"] .dot{background:var(--amber)}
+.msg[data-t="enqueue"] .dot{background:var(--green)}
+.msg[data-t="skip"] .dot{background:var(--muted)}
+.msg[data-t="done"] .dot{background:var(--green)}
+.msg[data-t="reach"] .dot{background:var(--red)}
+
+/* 楼层条 */
+.floors-card{flex:1.15;min-height:0;display:flex;flex-direction:column}
+.floors{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px}
+.floor{display:flex;align-items:center;gap:9px;padding:6px 9px;border-radius:9px;background:#12141f;border:1px solid var(--line);transition:.15s}
+.floor.cur{border-color:var(--purple-border);background:var(--purple-soft);box-shadow:0 0 0 2px rgba(139,92,246,.15)}
+.floor.enq{border-color:#1f8a5e;background:#0f2a20}
+.floor.dst{border-color:var(--amber);background:var(--amber-soft)}
+.f-idx{flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:7px;
+  background:var(--panel2);border:1px solid var(--line);font-family:var(--mono);font-weight:700;font-size:13px;color:var(--muted)}
+.f-idx.start{background:#8b5cf6;border-color:var(--purple-bright);color:#fff}
+.f-idx.target{background:var(--amber);border-color:#fcd34d;color:#1a1200}
+.f-k{font-family:var(--mono);font-size:13px;color:var(--purple-bright);font-weight:700;flex:none;width:70px}
+.f-k .lbl{color:var(--muted);font-weight:400;font-size:10px}
+.f-dist{flex:none;width:64px;font-family:var(--mono);font-size:14px;font-weight:700;text-align:center}
+.f-dist.neg{color:#565c74}
+.f-dist.val{color:var(--green)}
+.f-dist.new{color:#fff;text-shadow:0 0 8px rgba(52,211,153,.8)}
+.f-jump{flex:1;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.f-jump b{color:var(--amber);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:10.5px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+/* 队列 */
+.queue-card{flex:1;min-height:100px;display:flex;flex-direction:column}
+.queue{flex:1;min-height:0;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:4px 2px}
+.qcell{flex:none;width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:8px;
+  background:var(--purple-soft);border:1px solid var(--purple-border);font-family:var(--mono);font-weight:700;font-size:16px;color:var(--purple-bright)}
+.qcell.front{background:var(--purple);border-color:var(--purple-bright);color:#fff;box-shadow:0 0 14px rgba(139,92,246,.6)}
+.qcell.new{background:var(--green-soft);border-color:#1f8a5e;color:var(--green);animation:pop .28s ease}
+.q-head{flex:none;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.q-empty{color:#565c74;font-size:12px;font-family:var(--mono)}
+@keyframes pop{from{transform:scale(.6);opacity:.4}to{transform:scale(1);opacity:1}}
+
+/* 代码 */
+.code-card{flex:1.3;min-height:180px;display:flex;flex-direction:column}
+.code{position:relative;flex:1;min-height:0;overflow:auto;border-radius:9px;background:#0f111c;
+  font-family:var(--mono);font-size:12px;line-height:1.6}
+.cline{display:flex;padding:0 10px;white-space:pre;border-left:3px solid transparent}
+.cline .ln{width:22px;flex:none;color:#4b526b;user-select:none;text-align:right;margin-right:12px}
+.cline code{color:#c8cdde}
+.cline.active{background:#241e45;border-left-color:var(--purple)}
+.cline.active code{color:#ede9fe;font-weight:700}
+.cline.active .ln{color:var(--purple-bright)}
+
+@media(max-width:1100px),(max-height:660px){
+  body{overflow:auto}
+  .wrap{height:auto;min-height:100vh;grid-template-columns:1fr}
+  .sidebar{overflow:visible;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .main{grid-template-columns:1fr}
+  .col{min-height:auto}
+  .floors,.queue,.code{flex:none;max-height:320px}
+  .floors-card,.queue-card,.code-card{min-height:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>奇怪的电梯</h1>
+      <p>BFS 求最少按键</p>
+    </div>
+
+    <div class="card">
+      <p class="title"><span class="bar"></span>播放控制</p>
+      <div class="nbox"><label for="nin">楼层 N =</label><input id="nin" type="number" min="4" max="8" value="6" /></div>
+      <button id="play" class="primary">播放</button>
+      <div class="btn-grid">
+        <button id="prev">上一步</button>
+        <button id="next">下一步</button>
+        <button id="jump">下一层</button>
+        <button id="reset">重置</button>
+      </div>
+      <div class="speed">
+        <div class="sp-head"><span>播放速度</span><span>慢 → 快</span></div>
+        <input id="speed" type="range" min="1" max="5" value="2" />
+      </div>
+      <div class="progress"><i id="bar"></i></div>
+    </div>
+
+    <div class="card">
+      <p class="title"><span class="bar"></span>运行统计</p>
+      <div class="stats-v">
+        <div class="stat-row"><span>步骤</span><b id="stStep">0/0</b></div>
+        <div class="stat-row"><span>当前楼层</span><b id="stCur">—</b></div>
+        <div class="stat-row"><span>队列长度</span><b id="stQlen">0</b></div>
+        <div class="stat-row"><span>答案 dist[B]</span><b id="stAns">—</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="title"><span class="bar"></span>快捷键</p>
+      <p class="hint">空格：播放 / 暂停<br />← →：上一步 / 下一步<br />「下一层」：跳到处理下一层</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="col">
+      <div class="card">
+        <p class="title"><span class="bar"></span>当前动作</p>
+        <div class="msg" id="msg" data-t="start"><span class="dot"></span><span id="msgText"></span></div>
+      </div>
+
+      <div class="card floors-card">
+        <p class="title"><span class="bar"></span>楼层状态（K 值 · dist 账本 · 可到达）</p>
+        <div class="floors" id="floors"></div>
+        <div class="legend">
+          <span><i style="background:#8b5cf6"></i>起点 A</span>
+          <span><i style="background:#fbbf24"></i>目标 B</span>
+          <span><i style="background:#2b2450;border:1px solid #7c5ce0"></i>当前处理</span>
+          <span><i style="background:#0f2a20;border:1px solid #1f8a5e"></i>新入队</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card queue-card">
+        <p class="title"><span class="bar"></span>队列（FIFO，队首在左）</p>
+        <div class="queue" id="queue"></div>
+      </div>
+
+      <div class="card code-card">
+        <p class="title"><span class="bar"></span>代码执行位置（高亮为当前行）</p>
+        <div class="code" id="code"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const CODE = [
+'#include <bits/stdc++.h>',
+'using namespace std;',
+'int main() {',
+'    int N, A, B;',
+'    cin >> N >> A >> B;',
+'    vector<int> K(N + 1);',
+'    for (int i = 1; i <= N; i++) cin >> K[i];',
+'',
+'    vector<int> dist(N + 1, -1);   // -1 = 没来过',
+'    queue<int> q;',
+'    dist[A] = 0;                   // 起点 0 次',
+'    q.push(A);',
+'',
+'    while (!q.empty()) {',
+'        int cur = q.front();       // 取出队首',
+'        q.pop();                   // 划掉它',
+'        if (cur == B) break;       // 第一次到 B 即最短',
+'',
+'        int up   = cur + K[cur];   // 按「上」',
+'        int down = cur - K[cur];   // 按「下」',
+'',
+'        if (up >= 1 && up <= N && dist[up] == -1) {',
+'            dist[up] = dist[cur] + 1;',
+'            q.push(up);',
+'        }',
+'        if (down >= 1 && down <= N && dist[down] == -1) {',
+'            dist[down] = dist[cur] + 1;',
+'            q.push(down);',
+'        }',
+'    }',
+'    cout << dist[B] << endl;',
+'    return 0;',
+'}'
+];
+
+const $ = id => document.getElementById(id);
+let N = 6, trace = [], idx = 0, playing = false, timer = null;
+
+// 固定 K 数组（N=6 时），A=1, B=5
+// 当 N 变化时动态生成
+let K = [], A = 1, B = 5;
+
+function genK(N){
+  // 保证能到 B 的一组 K 值（N 从 4 到 8 都能用，用默认样例思路）
+  const base = {4:[0,2,2,4,1],5:[0,2,2,2,3,1],6:[0,2,2,2,2,3,1],7:[0,2,2,2,2,2,3,1],8:[0,2,2,2,2,2,2,3,1]};
+  return base[N] || base[6];
+}
+
+function buildTrace(){
+  const ev = [];
+  const dist = Array(N+1).fill(-1);
+  const q = [];
+  const snap = (type,msg,lines,extra={}) => {
+    ev.push(Object.assign({type,msg,lines,
+      dist: dist.slice(),
+      queue: q.slice(),
+      ans: dist[B]
+    }, extra));
+  };
+
+  snap('start', `共 ${N} 层楼，起点 A=${A}，目标 B=${B}。K 数组读入完毕，dist 全部初始化为 -1（没来过）`, [6,7,8,9]);
+
+  dist[A] = 0;
+  snap('init', `dist[${A}] = 0：起点 ${A} 楼按 0 次就到（唯一的 0，手动写）`, [10]);
+  q.push(A);
+  snap('init', `q.push(${A})：起点 ${A} 楼进队列，等着被处理`, [11]);
+
+  let cur = null;
+  while(q.length){
+    cur = q[0];
+    snap('pop', `cur = q.front() = ${cur}：取出队首楼层 ${cur}（等得最久、次数最小）`, [14,15]);
+    q.shift();
+    snap('pop', `q.pop()：把 ${cur} 从队列划掉，处理完不再回来`, [15]);
+
+    if(cur === B){
+      snap('reach', `cur == B（${cur} 楼就是目标）！第一次碰到，次数一定最小，直接 break`, [16]);
+      break;
+    }
+    snap('check', `cur(${cur}) != B(${B})，继续算它能到哪`, [16]);
+
+    const up = cur + K[cur];
+    const down = cur - K[cur];
+    snap('calc', `按「上」→ ${cur} + K[${cur}](${K[cur]}) = ${up}；按「下」→ ${cur} - ${K[cur]} = ${down}`, [18,19]);
+
+    // up
+    if(up>=1 && up<=N && dist[up]===-1){
+      dist[up] = dist[cur] + 1;
+      snap('up', `上：${up} 没越界且没来过(dist==-1)，dist[${up}] = dist[${cur}](${dist[cur]}) + 1 = ${dist[up]}`, [21,22,23], {nxt:up});
+      q.push(up);
+      snap('enqueue', `q.push(${up})：${up} 楼入队（账本已记 ${dist[up]} 次）`, [23], {nxt:up});
+    } else {
+      const reason = (up<1||up>N) ? '越界（按钮失灵）' : '已经来过（用更少次数到过）';
+      snap('skip', `上：${up} ${reason}，跳过`, [21], {nxt:up});
+    }
+
+    // down
+    if(down>=1 && down<=N && dist[down]===-1){
+      dist[down] = dist[cur] + 1;
+      snap('down', `下：${down} 没越界且没来过(dist==-1)，dist[${down}] = dist[${cur}](${dist[cur]}) + 1 = ${dist[down]}`, [25,26,27], {nxt:down});
+      q.push(down);
+      snap('enqueue', `q.push(${down})：${down} 楼入队（账本已记 ${dist[down]} 次）`, [27], {nxt:down});
+    } else {
+      const reason = (down<1||down>N) ? '越界（按钮失灵）' : '已经来过（用更少次数到过）';
+      snap('skip', `下：${down} ${reason}，跳过`, [25], {nxt:down});
+    }
+  }
+
+  snap('done', `输出 dist[${B}] = ${dist[B]}：从 ${A} 到 ${B} 最少按 ${dist[B]} 次按钮`, [31]);
+  return ev;
+}
+
+(function initCode(){
+  const box = $('code');
+  CODE.forEach((text,k)=>{
+    const d=document.createElement('div'); d.className='cline'; d.dataset.line=k+1;
+    const ln=document.createElement('span'); ln.className='ln'; ln.textContent=k+1;
+    const c=document.createElement('code'); c.textContent=text;
+    d.append(ln,c); box.appendChild(d);
+  });
+})();
+
+function render(){
+  const e = trace[idx];
+  $('msg').dataset.t = e.type;
+  $('msgText').textContent = `[${idx+1}/${trace.length}] ${e.msg}`;
+  $('bar').style.width = ((idx+1)/trace.length*100).toFixed(2)+'%';
+  $('stStep').textContent = `${idx+1}/${trace.length}`;
+  $('stCur').textContent = e.cur || '—';
+  $('stQlen').textContent = e.queue.length;
+  $('stAns').textContent = (e.ans===-1)?'—':e.ans;
+
+  drawFloors(e);
+  drawQueue(e);
+
+  const codeBox=$('code');
+  let active=null;
+  document.querySelectorAll('.cline').forEach(el=>{
+    const on=e.lines.includes(+el.dataset.line);
+    el.classList.toggle('active',on);
+    if(on && !active) active=el;
+  });
+  if(active) codeBox.scrollTop = active.offsetTop - codeBox.clientHeight/2 + active.offsetHeight/2;
+}
+
+function drawFloors(e){
+  const box=$('floors'); box.innerHTML='';
+  for(let i=1;i<=N;i++){
+    const row=document.createElement('div'); row.className='floor';
+
+    const idxEl=document.createElement('div'); idxEl.className='f-idx';
+    if(i===A) idxEl.classList.add('start');
+    if(i===B) idxEl.classList.add('target');
+    idxEl.textContent=i;
+    row.appendChild(idxEl);
+
+    const k=document.createElement('div'); k.className='f-k';
+    k.innerHTML = `K=<span>${K[i]}</span>`;
+    row.appendChild(k);
+
+    const d=document.createElement('div'); d.className='f-dist';
+    const dv=e.dist[i];
+    if(dv===-1){ d.classList.add('neg'); d.textContent='-1'; }
+    else if(e.type==='up'||e.type==='down'){
+      if(e.nxt===i){ d.classList.add('new'); d.textContent=dv; }
+      else { d.classList.add('val'); d.textContent=dv; }
+    } else { d.classList.add('val'); d.textContent=dv; }
+    row.appendChild(d);
+
+    const jump=document.createElement('div'); jump.className='f-jump';
+    if(e.dist[i]!==-1){
+      jump.innerHTML = `→ 可到 <b>${i+K[i]}</b> / <b>${i-K[i]}</b>`;
+    } else {
+      jump.textContent = '未访问';
+    }
+    row.appendChild(jump);
+
+    // 高亮
+    if(e.cur===i && (e.type==='pop'||e.type==='check'||e.type==='calc')) row.classList.add('cur');
+    if((e.type==='enqueue') && e.nxt===i) row.classList.add('enq');
+    if((e.type==='up'||e.type==='down') && e.nxt===i) row.classList.add('dst');
+
+    box.appendChild(row);
+  }
+}
+
+function drawQueue(e){
+  const box=$('queue'); box.innerHTML='';
+  if(e.queue.length===0){
+    const em=document.createElement('span'); em.className='q-empty'; em.textContent='（队列为空）';
+    box.appendChild(em);
+    return;
+  }
+  const head=document.createElement('span'); head.className='q-head'; head.textContent='队首 →';
+  box.appendChild(head);
+  e.queue.forEach((v,i)=>{
+    const c=document.createElement('div'); c.className='qcell';
+    if(i===0 && e.type==='pop') c.classList.add('front');
+    if((e.type==='enqueue') && e.nxt===v) c.classList.add('new');
+    c.textContent=v;
+    box.appendChild(c);
+  });
+}
+
+function rebuild(){
+  pause();
+  N=Math.max(4,Math.min(8,parseInt($('nin').value)||6));
+  $('nin').value=N;
+  K=genK(N);
+  A=1; B=N-1;
+  trace=buildTrace(); idx=0; render();
+}
+function goto(i){ idx=Math.max(0,Math.min(trace.length-1,i)); render(); }
+function pause(){ playing=false; clearInterval(timer); timer=null; $('play').textContent='播放'; }
+function play(){
+  if(playing){ pause(); return; }
+  if(idx>=trace.length-1) idx=0;
+  playing=true; $('play').textContent='暂停';
+  const delay=[0,900,480,250,110,45][+$('speed').value];
+  timer=setInterval(()=>{
+    if(idx>=trace.length-1){ pause(); return; }
+    idx++; render();
+  },delay);
+}
+
+$('play').onclick=play;
+$('prev').onclick=()=>{ pause(); goto(idx-1); };
+$('next').onclick=()=>{ pause(); goto(idx+1); };
+$('reset').onclick=()=>{ pause(); goto(0); };
+$('jump').onclick=()=>{
+  pause();
+  for(let k=idx+1;k<trace.length;k++){ if(trace[k].type==='pop'){ goto(k); return; } }
+  goto(trace.length-1);
+};
+$('nin').onchange=rebuild;
+document.addEventListener('keydown',ev=>{
+  if(ev.target.tagName==='INPUT') return;
+  if(ev.code==='Space'){ ev.preventDefault(); play(); }
+  else if(ev.code==='ArrowRight'){ pause(); goto(idx+1); }
+  else if(ev.code==='ArrowLeft'){ pause(); goto(idx-1); }
+});
+
+rebuild();
+</script>
+</body>
+</html>
