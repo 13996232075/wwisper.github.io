@@ -6,7 +6,7 @@ tags:
   - 算法
 post_demos:
   - path: demos/bfs-dfs-animation.html
-    title: 1143
+    title: BFS(1143)-DFS
   - path: demos/elevator-bfs-animation.html
     title: 1135
   - path: demos/bfs-shortest-path-count-animation.html
