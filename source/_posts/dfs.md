@@ -1,14 +1,65 @@
 ---
 title: DFS
-date: 2026-11-29 22:21:13
+date: 2026-12-9 15：42：00
 tags:
   - 算法
   - 学习
+post_demos:
+  - path: demos/dfs-permutation-animation.html
+    title: dfs模板
+  - path: demos/nqueens-animation.html
+    title: N皇后
 ---
 
 # DFS（深度优先搜索）
 
-新概念：’回溯‘    ’剪枝‘
+新概念:
+
+ `回溯` ：走完一个节点，返回上一级，同时返回到处状态
+
+ `剪枝`: DFS 搜索时，在某个节点提前判断"这条分支走下去不可能合法 / 不可能更优"，于是当场砍掉，不再递归，直接回到上一层。
+
+## 剪枝应用
+
+[洛谷5194](https://www.luogu.com.cn/problem/P5194)
+
+```c++
+#include <bits/stdc++.h>
+using namespace std;
+
+int n;
+long long c, ans;
+long long w[1005];
+
+void dfs(int i, long long cur)
+{
+    if(cur > ans) ans = cur;
+    if(i == 0) return;
+
+    if(cur + w[i] <= ans) return;//剪枝
+
+    long long weight = w[i] - w[i - 1];
+    if(cur + weight <= c)
+    {
+        dfs(i - 1, cur + weight);
+    }
+    dfs(i - 1, cur);
+}
+int main()
+{
+    cin >> n >> c;
+
+    for(int i = 1; i <= n; i++)
+    {
+        cin >> w[i];
+        w[i] += w[i - 1];
+    }
+
+    dfs(n, 0);
+    cout << ans;
+    return 0;
+}
+```
 
 不具有最短性（一条路走到黑，然后再返回到最上端接着走下一个分支，总路径和树状很像）
 
@@ -16,7 +67,9 @@ tags:
 
 空间:O(n)
 
-## 简示
+## 模板题
+
+[洛谷1706](https://www.luogu.com.cn/problem/P1706)
 
 ### 1. 原代码
 
@@ -26,7 +79,7 @@ using namespace std;
 const int N = 10000;
 int n;
 int path[N];  // 路径：存答案
-bool st[N];   // 状态：存约束
+bool st[N];   // 记录是否走过
 
 void dfs(int u)
 {
@@ -92,21 +145,21 @@ u 取 `0 ~ n-1`，i 取 `1 ~ n`。`path[0]` 有意义，`st[0]` 永远不用。
 
 判断原则：会被覆盖的不撤，不会自动复原的手动撤。
 
-### 动画示例
-
- {% url_for "查看dfs示例动画" /demos/dfs-permutation-animation.html %}
-
 ## n-皇后问题
 
-### 与简示的区别
+[洛谷1219](https://www.luogu.com.cn/problem/P1219)
+
+### 与模板题的区别
 
 这个问题多了一个难点在于对角线和反对角线的表示和理解,可以这么理解：
 
 **斜线上的坐标不变量**。设 h 是行号（从上到下 0~n-1），l 是列号（从左到右 0~n-1）：
 
 -   沿「右下」方向走一步：(h+1, l+1) → **h − l 不变**，h + l 变。
--   沿「左下」方向走一步：(h+1, l−1) → **h + l 不变**，h − l 变。
+-   沿「左下」方向走一步：(h+1, l−1) → **h + l 不变**，h − l 变。（但为了保证h-l是个正数，就可以整体加个n，此时还是同一对角线）
 -   意味着要表示同一条对角线的时候就可以用对应的h和l值（动画放在后面可以加深一下理解）
+
+### 代码示例
 
 ```c++
 #include <bits/stdc++.h>
@@ -115,7 +168,7 @@ using namespace std;
 int n;
 const int N = 20;
 char a[N][N];
-bool st[N], dg[N], udg[N];
+bool st[N], dg[N], udg[N];//dg是主对角线， udg是反对角线
 
 void dfs(int u)
 {
@@ -160,7 +213,3 @@ int main()
     return 0;
 }
 ```
-
-## 动画
-
-{% url_for "查看n皇后动画" /demos/nqueens-animation.html %}
