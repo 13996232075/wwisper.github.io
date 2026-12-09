@@ -1,6 +1,7 @@
 ---
 title: about
 date: 2026-11-28 16:29:05
+type: about
 ---
 
 

@@ -20,7 +20,7 @@ post_demos:
 
 # 代码模板
 
-```c++
+```cpp
 #include <bits/stdc++.h>
 using namespace std;
 

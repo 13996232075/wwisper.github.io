@@ -23,7 +23,7 @@ post_demos:
 
 [洛谷5194](https://www.luogu.com.cn/problem/P5194)
 
-```c++
+```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -161,7 +161,7 @@ u 取 `0 ~ n-1`，i 取 `1 ~ n`。`path[0]` 有意义，`st[0]` 永远不用。
 
 ### 代码示例
 
-```c++
+```cpp
 #include <bits/stdc++.h>
 using namespace std;
 

@@ -59,7 +59,7 @@ post_demos:
 
 #### 代码实现
 
-```c++
+```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -110,7 +110,7 @@ int main()
 
 #### 带权图
 
-```c++
+```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -144,7 +144,7 @@ int main()
 
 #### 代码实现
 
-```c++
+```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -175,14 +175,14 @@ int main()
 
 ###  1. `vector<int> g[N]` 是什么
 
-```c++
+```cpp
 vector<int> g[N];   // 数组的数组
 ```
 
 -   `g` 是一个**数组**，长度 `N`，每个格子装一个 `vector<int>`
 -   `g[u]` 是一个**独立的动态数组**，存「和 u 相连的所有点」
 
-```c++
+```cpp
 g[1] → [2, 3]
 g[2] → [1, 4]
 g[3] → [1, 4]
@@ -193,7 +193,7 @@ g[4] → [2, 3]
 
 因为 `vector` 是**动态数组**，`push_back` 会自动扩容：
 
-```c++
+```cpp
 g[x].push_back(y);   // 往 g[x] 末尾追加 y，想放几个放几个
 ```
 
@@ -209,13 +209,13 @@ g[x].push_back(y);   // 往 g[x] 末尾追加 y，想放几个放几个
 
 ### 二、遍历：范围 for 循环
 
-```c++
+```cpp
 for (auto v : g[u]) { ... }   // v 依次取 g[u] 里的每个元素
 ```
 
 等价于：
 
-```c++
+```cpp
 for (int i = 0; i < g[u].size(); i++) {
     int v = g[u][i];
     ...
@@ -224,6 +224,6 @@ for (int i = 0; i < g[u].size(); i++) {
 
 带权图用结构化绑定一次性拆出邻居和权值：
 
-```c++
+```cpp
 for (auto [v, w] : g[u]) { ... }   // v = 邻居, w = 权值
 ```

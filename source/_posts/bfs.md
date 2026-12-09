@@ -29,7 +29,7 @@ post_demos:
 
 [洛谷1143](https://www.luogu.com.cn/problem/P1143)
 
-```c++
+```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -79,7 +79,7 @@ int main() {
 
 [洛谷1135](https://www.luogu.com.cn/problem/P1135)
 
-```c++
+```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -161,7 +161,7 @@ int main() {
 
 [洛谷1144](https://www.luogu.com.cn/problem/P1144)(无向无权图)
 
-```c++
+```cpp
 #include <bits/stdc++.h>
 using namespace std;
 const int MAXN = 100005;
