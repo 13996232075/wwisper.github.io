@@ -2,6 +2,22 @@
     max-width: 1180px;
 }
 
+/* Recover room for both columns in a narrow desktop window. */
+@media screen and (min-width: 681px) and (max-width: 980px) {
+    .index-container:has(> .index-middle > .post-container--with-demo) {
+        padding-inline: 12px;
+        column-gap: 12px;
+    }
+
+    .index-container:has(> .index-middle > .post-container--with-demo) > .index-left.is-expanded {
+        flex-basis: 144px;
+    }
+
+    .index-container:has(> .index-middle > .post-container--with-demo) > .index-left .toc-article {
+        width: 144px;
+    }
+}
+
 @media screen and (max-width: 680px) {
     .index-container .index-middle:has(> .post-container--with-demo) {
         align-self: stretch;
@@ -121,26 +137,35 @@
     background: #e4edf7;
 }
 
-/* Use the available article width so expanding the theme navigation still fits. */
-@container (min-width: 860px) {
-    .post-container--with-demo .post-demo-layout {
-        grid-template-areas: "content demo";
-        grid-template-columns: minmax(0, 1fr) clamp(390px, 40%, 448px);
-        gap: clamp(24px, 3cqw, 36px);
+@media screen and (min-width: 681px) {
+    /* Keep both columns readable. The phone layout always stacks. */
+    @container (min-width: 550px) {
+        .post-container--with-demo .post-demo-layout {
+            grid-template-areas: "content demo";
+            grid-template-columns: minmax(0, 1fr) clamp(276px, 49%, 390px);
+            gap: 16px;
+        }
+
+        .post-container--with-demo .post-demo-panel iframe {
+            height: 680px;
+        }
+
+        @media (min-height: 800px) {
+            .post-container--with-demo .post-demo-panel {
+                position: sticky;
+                top: 20px;
+            }
+        }
     }
 
-    .post-container--with-demo .post-demo-panel {
-        padding: 6px;
-    }
+    @container (min-width: 860px) {
+        .post-container--with-demo .post-demo-layout {
+            grid-template-columns: minmax(0, 1fr) clamp(390px, 40%, 448px);
+            gap: clamp(24px, 3cqw, 36px);
+        }
 
-    .post-container--with-demo .post-demo-panel iframe {
-        height: 680px;
-    }
-
-    @media (min-height: 800px) {
         .post-container--with-demo .post-demo-panel {
-            position: sticky;
-            top: 20px;
+            padding: 6px;
         }
     }
 }
