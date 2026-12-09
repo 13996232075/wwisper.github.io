@@ -6,7 +6,7 @@ tags:
   - 学习
   - 排序
 post_demos:
-  - path: demos/quick_sort.html
+  - path: demos/quick-sort.html
     title: 快速排序动画演示
 ---
 
