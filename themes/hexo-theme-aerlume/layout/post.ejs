@@ -5,12 +5,26 @@ const postDemos = Array.isArray(page.post_demos)
 if (!postDemos.length && page.post_demo) postDemos.push(page.post_demo);
 const hasDemo = postDemos.length > 0;
 const hasDemoTabs = postDemos.length > 1;
+
+const indexOptions = config.index_generator || {};
+const indexPath = (indexOptions.path || '').replace(/^\/+|\/+$/g, '');
+const indexUrl = url_for(indexPath ? indexPath + '/' : '/');
+// Match the index generator: apply sticky priority after its configured sort.
+const orderedPosts = site.posts.sort(indexOptions.order_by || '-date').toArray()
+    .sort((a, b) => (b.sticky || 0) - (a.sticky || 0));
+const postIndex = orderedPosts.findIndex(post =>
+    (page.source && post.source === page.source) || (page.path && post.path === page.path)
+);
+const previousPost = postIndex > 0 ? orderedPosts[postIndex - 1] : null;
+const nextPost = postIndex >= 0 ? orderedPosts[postIndex + 1] : null;
 %>
+<%- css('css/post-navigation.css') %>
 <% if (hasDemo) { %>
 <%- css('css/post-demo.css') %>
 <script src="<%= url_for('js/post-demo.js') %>" defer></script>
 <% } %>
 <div class="post-container<%= hasDemo ? ' post-container--with-demo' : '' %>">
+    <a class="post-navigation__link post-navigation__up" href="<%= indexUrl %>">上一级</a>
     <div class="post-title">
         <%- page.title.replace(/[<>&"]/g,function(c){
             return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];
@@ -74,5 +88,25 @@ const hasDemoTabs = postDemos.length > 1;
     </div>
     <% if (hasDemo) { %>
     </div>
+    <% } %>
+    <% if (previousPost || nextPost) { %>
+    <nav class="post-navigation" aria-label="相邻文章">
+        <% if (previousPost) { %>
+        <a class="post-navigation__link post-navigation__previous" href="<%= url_for(previousPost.path) %>" rel="prev">
+            <span class="post-navigation__text">
+                <span class="post-navigation__label">上一页</span>
+                <span class="post-navigation__title"><%= previousPost.title || 'Untitled' %></span>
+            </span>
+        </a>
+        <% } %>
+        <% if (nextPost) { %>
+        <a class="post-navigation__link post-navigation__next" href="<%= url_for(nextPost.path) %>" rel="next">
+            <span class="post-navigation__text">
+                <span class="post-navigation__label">下一页</span>
+                <span class="post-navigation__title"><%= nextPost.title || 'Untitled' %></span>
+            </span>
+        </a>
+        <% } %>
+    </nav>
     <% } %>
 </div>
