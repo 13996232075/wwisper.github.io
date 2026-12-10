@@ -20,6 +20,8 @@ post_demos:
 
  `剪枝`: DFS 搜索时，在某个节点提前判断"这条分支走下去不可能合法 / 不可能更优"，于是当场砍掉，不再递归，直接回到上一层。
 
+{% img /img/dfs.png %}
+
 ## 剪枝应用
 
 [洛谷5194](https://www.luogu.com.cn/problem/P5194)
