@@ -10,6 +10,8 @@ post_demos:
     title: dfs模板
   - path: demos/nqueens-animation.html
     title: N皇后
+  - path: demos/p3916-reverse-graph-animation.html
+    title: P3916
 ---
 
 # DFS（深度优先搜索）
@@ -216,3 +218,47 @@ int main()
     return 0;
 }
 ```
+
+## 邻接表和dfs
+
+这道题难度在于要反向建表，还要从大到小遍历才能保证输出的编号一定是最大的，了解建表的基础上再想这道题
+
+[洛谷3916](https://www.luogu.com.cn/problem/P3916)
+
+```c++
+#include <bits/stdc++.h>
+using namespace std;
+
+const int N = 1e5 + 10;
+int n, m;
+vector<int> g[N];   // 反向图：g[v] 存「谁能到达 v」（注意是反着存的）
+int ans[N];         // ans[i] = 从 i 出发能到达的最大编号
+
+// dfs(u, cur)：u 能到达 cur（cur 是当前从大到小遍历到的编号）
+void dfs(int u, int cur) {
+    if (ans[u] != 0) return;   // 剪枝：已经被更大的编号标记过了，跳过
+    ans[u] = cur;              // u 能到达的最大编号就是 cur
+    for (int v : g[u]) {       // 遍历「谁能到 u」→ 这些点也都能到 cur
+        dfs(v, cur);           // 顺着反向边继续往回标
+    }
+}
+
+int main() {
+    cin >> n >> m;
+    for (int i = 1; i <= m; i++) {
+        int u, v;
+        cin >> u >> v;
+        g[v].push_back(u);     // 反向建图！正向边 u→v，反着存成 g[v] 里有 u
+    }
+
+    // 从大到小遍历：保证每个点第一次被标记时，标它的编号就是最大编号
+    for (int i = n; i >= 1; i--)
+        dfs(i, i);
+
+    for (int i = 1; i <= n; i++)
+        cout << ans[i] << " ";   // 输出每个点的答案
+    return 0;
+}
+
+```
+
