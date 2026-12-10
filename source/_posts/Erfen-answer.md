@@ -1,5 +1,6 @@
 ---
 title: 二分答案
+cover: '/wwisper.github.io/img/6668D6F70B0A4D02B91E3F907D39612D.jpg'
 date: 2026-11-28 23:26:40
 tags:
   - 算法

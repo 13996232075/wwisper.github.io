@@ -1,5 +1,6 @@
 ---
 title: 作者碎碎念
+cover: '/wwisper.github.io/img/avatar.png'
 date: '2026-11-27T14:39:28.703Z'
 ---
 ## 背景

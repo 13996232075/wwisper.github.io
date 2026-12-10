@@ -1,5 +1,6 @@
 ---
 title: 快速排序
+cover: '/wwisper.github.io/img/D14FD0770421940603B9334A99EF0DFF.jpg'
 date: 2026-11-28 13:08:30
 tags:
   - 算法

@@ -1,0 +1,168 @@
+:root {
+  --blog-cursor-default: url('../img/cursors/default.png') 2 2, default;
+  --blog-cursor-pikachu: url('../img/cursors/pointer.png') 8 8, pointer;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  html,
+  body {
+    cursor: var(--blog-cursor-default);
+  }
+
+  /* 让卡片、标签以及按钮内的图标和文字都使用皮卡丘光标。 */
+  :is(
+    a[href], button, summary, [role="button"], [role="tab"],
+    input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"]),
+    .article-container, .clickable, .cursor-pointer, .tab li, .post-html img
+  ):not(:disabled, [aria-disabled="true"]) {
+    &,
+    & :not(iframe, :disabled, input, textarea, [contenteditable]) {
+      cursor: var(--blog-cursor-pikachu) !important;
+    }
+  }
+
+  /* 普通区域按下时切换，松开后恢复。 */
+  html:is(:active, :has(:active)),
+  html:is(:active, :has(:active)) :not(iframe) {
+    cursor: var(--blog-cursor-pikachu) !important;
+  }
+}
+
+#blog-cursor-effects {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+}
+
+#blog-cursor-effects > * {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+#blog-cursor-effects > #cursor-dot {
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  background: rgba(255, 120, 200, .9);
+  box-shadow: 0 0 8px rgba(255, 120, 200, .8);
+}
+
+#blog-cursor-effects > .cursor-trail {
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  background: rgba(120, 180, 255, .8);
+  animation: blog-cursor-trail-fade .6s ease-out forwards;
+}
+
+#blog-cursor-effects > .click-ripple {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(80, 160, 255, .21);
+  animation: blog-cursor-ripple .7s ease-out forwards;
+}
+
+#blog-cursor-effects > .cursor-discharge {
+  z-index: 3;
+  width: 0;
+  height: 0;
+}
+
+.cursor-discharge-bolt {
+  --arc-opacity: .96;
+  --arc-color: linear-gradient(90deg, #83caff, #2883ff 36%, #1967de 74%, #5db8ff);
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: var(--arc-length);
+  height: 8px;
+  transform-origin: 0 50%;
+  filter: drop-shadow(0 0 1px rgba(31, 97, 210, .38));
+  animation: blog-cursor-bolt var(--arc-duration) cubic-bezier(.28, .56, .44, 1) var(--arc-delay) both;
+}
+
+.cursor-discharge-bolt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--arc-color);
+  clip-path: polygon(0 50%, 17% 28%, 34% 21%, 48% 38%, 65% 29%, 82% 20%, 100% 0%,
+                     86% 35%, 66% 51%, 48% 61%, 34% 43%, 19% 48%, 9% 55%);
+  transform: scaleY(var(--arc-direction));
+}
+
+.cursor-discharge-bolt:nth-child(even) {
+  --arc-opacity: .82;
+  --arc-color: linear-gradient(90deg, #bde9ff, #56b6ff 35%, #377ef4 74%, #91d2ff);
+  top: -3px;
+  height: 6px;
+}
+
+.cursor-discharge::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #c1e9ff 6%, #73c7ff 27%, #276fdf 53%, transparent 72%);
+  animation: blog-cursor-discharge-core .36s ease-out 95ms both;
+}
+
+@keyframes blog-cursor-bolt {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--arc-angle) - var(--arc-sweep))) translateX(var(--arc-reach)) scaleX(.72);
+  }
+  14% {
+    opacity: var(--arc-opacity);
+  }
+  56% {
+    opacity: var(--arc-opacity);
+    transform: rotate(calc(var(--arc-angle) - var(--arc-sweep) * .38))
+      translateX(calc(var(--arc-reach) * .33)) scaleX(1);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--arc-angle)) translateX(0px) scaleX(.24);
+  }
+}
+
+@keyframes blog-cursor-discharge-core {
+  from, 20% {
+    opacity: 0;
+    transform: scale(.35);
+  }
+  45% {
+    opacity: .88;
+    transform: scale(1.1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(.5);
+  }
+}
+
+@keyframes blog-cursor-trail-fade {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+  }
+}
+
+@keyframes blog-cursor-ripple {
+  to {
+    width: 120px;
+    height: 120px;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #blog-cursor-effects {
+    display: none;
+  }
+}
