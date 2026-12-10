@@ -1,0 +1,43 @@
+.home-subtitle {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 0.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 1rem;
+  background: rgb(13 19 32 / 86%);
+  color: #fff;
+  font-size: clamp(0.94rem, 1.7vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.home-subtitle > span {
+  grid-area: 1 / 1;
+}
+
+.home-subtitle__measure {
+  visibility: hidden;
+}
+
+.home-subtitle__output {
+  display: none;
+}
+
+.home-subtitle.is-typing .home-subtitle__output {
+  display: block;
+}
+
+.home-subtitle.is-typing .home-subtitle__fallback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
