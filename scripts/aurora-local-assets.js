@@ -10,9 +10,10 @@ hexo.extend.filter.register('_after_html_render', function (html) {
     .replace(`<link rel="icon" href="${root}favicon.ico">`, `<link rel="icon" type="image/png" href="${root}img/avatar.png">`);
 
   const cursorAssets = `<link rel="stylesheet" href="${root}css/cursor-style.css">\n<script defer src="${root}js/cursor-effect.js"></script>`;
+  const homeBanner = `<link rel="stylesheet" href="${root}css/home-banner.css">`;
   const token = hexo.config.analytics?.cloudflare?.token;
   const beacon = typeof token === 'string' && /^[\da-f]{32}$/i.test(token)
     ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token })}'></script>`
     : '';
-  return localHtml.replace('</head>', `${cursorAssets}${beacon}</head>`);
+  return localHtml.replace('</head>', `${cursorAssets}\n${homeBanner}${beacon}</head>`);
 });

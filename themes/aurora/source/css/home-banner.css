@@ -1,0 +1,10 @@
+#App-Container:has(#article-list) > .app-banner-image {
+  pointer-events: none;
+  background: url('../img/IMG_20250817_185757.jpg') center 72% / cover no-repeat !important;
+  opacity: 1 !important;
+  transition: none;
+}
+
+#App-Container:has(#article-list) > .app-banner-screen {
+  display: none;
+}
