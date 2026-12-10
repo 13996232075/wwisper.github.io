@@ -225,7 +225,7 @@ int main()
 
 [洛谷3916](https://www.luogu.com.cn/problem/P3916)
 
-```c++
+```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
