@@ -13,11 +13,11 @@ site:
   author: Whisper
   nick: Whisper
   description: 记录学习过程与心得
-  link: '/wwisper.github.io/'
+  link: '/'
   language: zh-CN
   multi_language: true
-  logo: '/wwisper.github.io/img/avatar.png'
-  avatar: '/wwisper.github.io/img/avatar.png'
+  logo: '/img/avatar.png'
+  avatar: '/img/avatar.png'
   beian:
     number: ''
     link: ''
@@ -75,7 +75,7 @@ theme:
 #! @docs https://aurora.tridiamond.tech/guide/social.html
 #! ---------------------------------------------------------------
 socials:
-  github: https://github.com/13996232075
+  github: https://github.com/whisperye
   customs:
   ##! Example:
   ##! --- Using SVG
@@ -99,7 +99,7 @@ socials:
 #! ---------------------------------------------------------------
 site_meta:
   cdn: cn
-  favicon: '/wwisper.github.io/img/avatar.png'
+  favicon: '/img/avatar.png'
   description: 记录学习过程与心得
   keywords: ''
   author: Whisper

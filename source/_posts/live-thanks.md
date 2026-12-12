@@ -1,6 +1,6 @@
 ---
 title: 第一篇生活小记
-cover: '/wwisper.github.io/img/57601D78B0892D0537863B0DA5193EC0.jpg'
+cover: '/img/57601D78B0892D0537863B0DA5193EC0.jpg'
 date: 2026-11-28 23:32:47
 tags:
   - 生活

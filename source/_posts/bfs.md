@@ -1,6 +1,6 @@
 ---
 title: BFS
-cover: '/wwisper.github.io/img/20A2A4A3A7329F8D60159760EF07CEBE.jpg'
+cover: '/img/20A2A4A3A7329F8D60159760EF07CEBE.jpg'
 date: 2026-12-09 16:22:21
 tags:
   - 学习

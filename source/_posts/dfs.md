@@ -1,6 +1,6 @@
 ---
 title: DFS
-cover: '/wwisper.github.io/img/1003347EDE21710EAD9728571AB97826.jpg'
+cover: '/img/1003347EDE21710EAD9728571AB97826.jpg'
 date: 2026-12-9 15：42：00
 tags:
   - 算法

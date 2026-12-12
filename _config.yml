@@ -16,8 +16,8 @@ SEOTitle: Whisper的博客
 
 # URL
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
-url: https://13996232075.github.io/wwisper.github.io/
-root: /wwisper.github.io/
+url: https://whisperye.github.io/
+root: /
 permalink: post/:title/
 permalink_defaults:
 pretty_urls:
@@ -42,7 +42,7 @@ skip_render:
 sidebar-avatar: img/avatar.png
 avatar_style:
   radius: true
-github_username: '13996232075'
+github_username: 'whisperye'
 
 # Writing
 new_post_name: :title.md # File name of new posts

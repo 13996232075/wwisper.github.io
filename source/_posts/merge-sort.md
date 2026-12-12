@@ -1,6 +1,6 @@
 ---
 title: 归并排序
-cover: '/wwisper.github.io/img/ADD214553617D330589DDC05263284A3.jpg'
+cover: '/img/ADD214553617D330589DDC05263284A3.jpg'
 date: 2026-11-28 17:11:54
 tags:
   - 算法

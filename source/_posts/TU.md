@@ -1,7 +1,7 @@
 ---
 title: 图论
 date: 2026-12-08 21:56:39
-cover: '/wwisper.github.io/img/76F82FACD4236E23C4CEFB4B8F4C9FB7.gif'
+cover: '/img/76F82FACD4236E23C4CEFB4B8F4C9FB7.gif'
 tags:
   - 学习
   - 算法
